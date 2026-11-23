@@ -12,7 +12,8 @@ import {
     Monitor, 
     CheckCircle2, 
     AlertCircle, 
-    Info 
+    Info,
+    QrCode
 } from 'lucide-react';
 import { PageProps } from '@/types';
 
@@ -75,6 +76,15 @@ export default function Authenticated({
                                 >
                                     <Layers className="w-4 h-4 text-emerald-500" />
                                     <span>Master Divisi</span>
+                                </NavLink>
+
+                                <NavLink
+                                    href={route('admin.qr-poster')}
+                                    active={route().current('admin.qr-poster')}
+                                    className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                                >
+                                    <QrCode className="w-4 h-4 text-sky-500" />
+                                    <span>Poster QR Code</span>
                                 </NavLink>
 
                                 {user.role === 'admin' && (
@@ -209,6 +219,12 @@ export default function Authenticated({
                             active={route().current('admin.divisions.*')}
                         >
                             Master Divisi
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('admin.qr-poster')}
+                            active={route().current('admin.qr-poster')}
+                        >
+                            Poster QR Code
                         </ResponsiveNavLink>
                         {user.role === 'admin' && (
                             <ResponsiveNavLink
