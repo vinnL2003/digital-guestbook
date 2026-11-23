@@ -5,8 +5,6 @@ import {
     Lock,
     CheckCircle2,
     X,
-    FileText,
-    Sparkles,
     ChevronRight,
     ChevronLeft,
     AlertOctagon,
@@ -144,7 +142,6 @@ export default function SecurityInductionModal({
     rawContent
 }: SecurityInductionModalProps) {
     const [activeZone, setActiveZone] = useState<InductionZoneKey>(initialZone);
-    const [viewMode, setViewMode] = useState<'visual' | 'raw'>('visual');
 
     if (!isOpen) return null;
 
@@ -184,32 +181,6 @@ export default function SecurityInductionModal({
                     </div>
 
                     <div className="flex items-center gap-2 self-end sm:self-auto">
-                        {/* Switch View Mode */}
-                        <div className="inline-flex items-center p-1 rounded-xl bg-sky-950/80 border border-sky-800/70 text-xs">
-                            <button
-                                type="button"
-                                onClick={() => setViewMode('visual')}
-                                className={`px-2.5 py-1 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === 'visual'
-                                        ? 'bg-sky-500 text-white shadow-sm'
-                                        : 'text-sky-300 hover:text-white'
-                                    }`}
-                            >
-                                <Sparkles className="w-3 h-3" />
-                                <span>Panduan Visual</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setViewMode('raw')}
-                                className={`px-2.5 py-1 rounded-lg font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === 'raw'
-                                        ? 'bg-sky-500 text-white shadow-sm'
-                                        : 'text-sky-300 hover:text-white'
-                                    }`}
-                            >
-                                <FileText className="w-3 h-3" />
-                                <span>Naskah Dokumen</span>
-                            </button>
-                        </div>
-
                         <button
                             type="button"
                             onClick={onClose}
@@ -225,10 +196,7 @@ export default function SecurityInductionModal({
                 {/* MODAL BODY                                               */}
                 {/* ======================================================== */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
-
-                    {viewMode === 'visual' ? (
-                        <>
-                            {/* OFFICIAL PREAMBLE BANNER */}
+                    {/* OFFICIAL PREAMBLE BANNER */}
                             <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-950/40 border border-sky-800/50 flex items-start gap-3">
                                 <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0 mt-0.5">
                                     <ShieldCheck className="w-4 h-4" />
@@ -413,27 +381,6 @@ export default function SecurityInductionModal({
                             <div className="p-3 rounded-xl bg-black/30 border border-sky-900/50 text-[11px] text-sky-300/80 text-center font-sans">
                                 <em>"Peraturan ini akan selalu ditinjau dan diubah sewaktu-waktu sesuai perkembangan yang ada."</em>
                             </div>
-                        </>
-                    ) : (
-                        /* RAW DOCUMENT TEXT VIEW */
-                        <div className="space-y-4">
-                            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-center gap-2.5">
-                                <FileText className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                                <span>
-                                    Menampilkan seluruh naskah resmi Dokumen Security Induction Sistem Manajemen Pengamanan (SMP) PT PLN (Persero) UPT Manado.
-                                </span>
-                            </div>
-
-                            <div className="p-5 sm:p-6 rounded-2xl bg-black/50 border border-sky-900/60 whitespace-pre-line text-xs sm:text-sm text-sky-100 font-sans leading-relaxed select-text shadow-inner">
-                                <div className="font-extrabold text-white text-base mb-3 pb-2 border-b border-sky-900/60 flex items-center gap-2">
-                                    <ShieldCheck className="w-5 h-5 text-amber-400" />
-                                    <span>{settingTitle || 'Security Induction PT PLN (Persero) UPT Manado'}</span>
-                                </div>
-                                {rawContent || 'Belum ada rincian ketentuan security induction yang diunggah.'}
-                            </div>
-                        </div>
-                    )}
-
                 </div>
 
                 {/* ======================================================== */}
