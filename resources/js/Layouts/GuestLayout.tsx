@@ -4,19 +4,22 @@ import { PropsWithChildren } from 'react';
 
 export default function Guest({ children }: PropsWithChildren) {
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-[#061423] py-10 selection:bg-brand-500 selection:text-white px-4 relative overflow-hidden">
-            {/* Dot Pattern Background */}
-            <div 
-                className="absolute inset-0 opacity-15 pointer-events-none"
-                style={{
-                    backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
-                    backgroundSize: '24px 24px',
-                }}
-            />
+        <div className="flex min-h-[100dvh] w-full overflow-x-clip flex-col items-center justify-center bg-[#061423] py-8 sm:py-10 selection:bg-brand-500 selection:text-white px-4 relative">
+            {/* Background Effects (Strictly clipped inside container) */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                {/* Dot Pattern Background */}
+                <div 
+                    className="absolute inset-0 opacity-15"
+                    style={{
+                        backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                        backgroundSize: '24px 24px',
+                    }}
+                />
 
-            {/* Ambient Lighting Orbs */}
-            <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-sky-500/15 blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-1/4 -right-20 w-80 h-80 rounded-full bg-amber-500/10 blur-[120px] pointer-events-none" />
+                {/* Ambient Lighting Orbs */}
+                <div className="absolute top-1/4 -left-20 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-sky-500/15 blur-[72px] sm:blur-[120px] transform-gpu" />
+                <div className="absolute bottom-1/4 -right-20 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-amber-500/10 blur-[72px] sm:blur-[120px] transform-gpu" />
+            </div>
 
             <div className="relative z-10 w-full max-w-md">
                 <div className="mb-6 text-center">

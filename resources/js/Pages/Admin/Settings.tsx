@@ -126,7 +126,7 @@ export default function Settings({ auth, setting, users }: PageProps<SettingsPro
             <div className="py-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 {/* Tabs */}
-                <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800">
+                <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
                     <button
                         onClick={() => setActiveTab('cms')}
                         className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'cms'

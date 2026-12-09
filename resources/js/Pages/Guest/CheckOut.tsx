@@ -100,29 +100,32 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
         <>
             <Head title={`Check-Out Kunjungan Mandiri - PT PLN (Persero) UPT Manado`} />
 
-            <div className="min-h-screen bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
-                {/* Dot background */}
-                <div 
-                    className="absolute inset-0 opacity-15 pointer-events-none"
-                    style={{
-                        backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
-                        backgroundSize: '24px 24px',
-                    }}
-                />
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
+                {/* Background Effects (Strictly clipped inside container) */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* Dot background */}
+                    <div 
+                        className="absolute inset-0 opacity-15"
+                        style={{
+                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundSize: '24px 24px',
+                        }}
+                    />
 
-                {/* Soft ambient glowing electrical orbs */}
-                <div className="absolute top-1/4 right-1/4 w-[450px] h-[450px] rounded-full bg-sky-500/15 blur-[140px] pointer-events-none" />
-                <div className="absolute bottom-10 left-10 w-[400px] h-[400px] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none" />
+                    {/* Soft ambient glowing electrical orbs (GPU-friendly on mobile) */}
+                    <div className="absolute top-1/4 right-1/4 w-64 h-64 sm:w-[450px] sm:h-[450px] rounded-full bg-sky-500/15 blur-[72px] sm:blur-[130px] transform-gpu" />
+                    <div className="absolute bottom-10 left-10 w-60 h-60 sm:w-[400px] sm:h-[400px] rounded-full bg-amber-500/10 blur-[72px] sm:blur-[130px] transform-gpu" />
+                </div>
 
                 {/* Header */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
-                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-colors py-2 px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-all active:scale-95 py-2 px-2.5 sm:px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50 shrink-0"
                         >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span>Kembali ke Sambutan</span>
+                            <ArrowLeft className="w-4 h-4 shrink-0" />
+                            <span>Kembali<span className="hidden sm:inline"> ke Sambutan</span></span>
                         </Link>
 
                         <PlnBrandHeader
@@ -161,25 +164,25 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
                         </div>
 
                         {/* Search Ticket Input Box */}
-                        <div className="bg-sky-950/40 border border-sky-900/60 rounded-3xl p-5 sm:p-6 backdrop-blur-xl shadow-2xl">
+                        <div className="bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/60 rounded-3xl p-4 sm:p-6 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl">
                             <form onSubmit={handleSearch} className="space-y-3">
                                 <label className="block text-xs font-bold uppercase tracking-wider text-sky-300">
                                     Kode Tiket / ID Kunjungan:
                                 </label>
-                                <div className="flex items-center gap-2">
-                                    <div className="relative flex-1">
+                                <div className="flex items-center gap-2 min-w-0">
+                                    <div className="relative flex-1 min-w-0">
                                         <input
                                             type="text"
                                             value={inputTicket}
                                             onChange={(e) => setInputTicket(e.target.value.toUpperCase())}
                                             placeholder="Contoh: VST-849201"
-                                            className="w-full pl-10 pr-4 py-3 rounded-2xl bg-sky-950/80 border border-sky-800/80 text-white font-mono font-bold text-sm tracking-wider placeholder:text-sky-700/60 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
+                                            className="w-full pl-10 pr-3 sm:pr-4 py-3 rounded-2xl bg-sky-950/80 border border-sky-800/80 text-white font-mono font-bold text-sm tracking-wider placeholder:text-sky-700/60 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-400/20"
                                         />
                                         <Search className="w-5 h-5 text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                                     </div>
                                     <button
                                         type="submit"
-                                        className="px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-brand-500/20 transition-all hover:scale-[1.02] shrink-0"
+                                        className="px-4 sm:px-5 py-3 rounded-2xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-95 shrink-0"
                                     >
                                         Cari Tiket
                                     </button>

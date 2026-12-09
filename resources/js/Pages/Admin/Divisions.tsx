@@ -85,7 +85,7 @@ export default function Divisions({ auth, divisions }: PageProps<DivisionsProps>
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
                             Master Data Divisi & Pejabat Tujuan
@@ -97,7 +97,7 @@ export default function Divisions({ auth, divisions }: PageProps<DivisionsProps>
 
                     <button
                         onClick={() => setIsAddModalOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all hover:scale-[1.02]"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-95 self-start sm:self-auto shrink-0"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Tambah Divisi Baru</span>

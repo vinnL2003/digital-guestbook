@@ -236,29 +236,32 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         <>
             <Head title={`Formulir Registrasi Tamu - PT PLN (Persero) UPT Manado`} />
 
-            <div className="min-h-screen bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
-                {/* Dot background */}
-                <div
-                    className="absolute inset-0 opacity-15 pointer-events-none"
-                    style={{
-                        backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
-                        backgroundSize: '24px 24px',
-                    }}
-                />
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
+                {/* Background Effects (Strictly clipped inside container) */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* Dot background */}
+                    <div
+                        className="absolute inset-0 opacity-15"
+                        style={{
+                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundSize: '24px 24px',
+                        }}
+                    />
 
-                {/* Soft ambient glowing electrical orbs */}
-                <div className="absolute top-0 right-1/4 w-[450px] h-[450px] rounded-full bg-sky-500/15 blur-[140px] pointer-events-none" />
-                <div className="absolute bottom-1/4 left-10 w-[380px] h-[380px] rounded-full bg-amber-500/10 blur-[130px] pointer-events-none" />
+                    {/* Soft ambient glowing electrical orbs (GPU-friendly on mobile) */}
+                    <div className="absolute top-0 right-1/4 w-64 h-64 sm:w-[450px] sm:h-[450px] rounded-full bg-sky-500/15 blur-[72px] sm:blur-[130px] transform-gpu" />
+                    <div className="absolute bottom-1/4 left-10 w-60 h-60 sm:w-[380px] sm:h-[380px] rounded-full bg-amber-500/10 blur-[72px] sm:blur-[120px] transform-gpu" />
+                </div>
 
                 {/* Header */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
-                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-colors py-2 px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-all active:scale-95 py-2 px-2.5 sm:px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50 shrink-0"
                         >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span>Kembali ke Sambutan</span>
+                            <ArrowLeft className="w-4 h-4 shrink-0" />
+                            <span>Kembali<span className="hidden sm:inline"> ke Sambutan</span></span>
                         </Link>
 
                         <PlnBrandHeader
@@ -308,7 +311,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                         )}
 
                         {/* Form Card */}
-                        <form onSubmit={handleSubmit} className="bg-sky-950/40 border border-sky-900/50 rounded-3xl p-5 sm:p-8 backdrop-blur-xl shadow-2xl space-y-7">
+                        <form onSubmit={handleSubmit} className="bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/50 rounded-3xl p-4 sm:p-8 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl space-y-7">
 
                             {/* ========================================= */}
                             {/* SECTION 1: INSTANSI & TUJUAN KUNJUNGAN    */}
@@ -367,18 +370,18 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0">
                                     {/* Divisi / Pihak Tujuan */}
-                                    <div className="sm:col-span-2">
+                                    <div className="sm:col-span-2 min-w-0">
                                         <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                                             Divisi / Pejabat yang Dituju <span className="text-rose-500">*</span>
                                         </label>
-                                        <div className="relative">
+                                        <div className="relative min-w-0">
                                             <select
                                                 required
                                                 value={data.division_id}
                                                 onChange={(e) => setData('division_id', e.target.value)}
-                                                className="w-full px-4 py-3 min-h-[48px] rounded-xl bg-zinc-950/60 border border-zinc-700/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 text-white text-base sm:text-sm transition-all"
+                                                className="w-full max-w-full truncate px-4 py-3 min-h-[48px] rounded-xl bg-zinc-950/60 border border-zinc-700/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 text-white text-base sm:text-sm transition-all"
                                             >
                                                 {divisions.map((div) => (
                                                     <option key={div.id} value={div.id} className="bg-zinc-900 text-white">
@@ -466,14 +469,9 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
 
                                 {/* Pemilihan Zona yang Akan Dikunjungi */}
                                 <div id="visit-zone-section" className="space-y-2.5 pt-1">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                                        <label className="block text-xs font-semibold text-zinc-300">
-                                            Zona yang Akan Dikunjungi <span className="text-rose-500">*</span>
-                                        </label>
-                                        <span className="text-[11px] text-sky-300/80">
-                                            Warna kartu E-Badge akan otomatis mengikuti zona yang dipilih
-                                        </span>
-                                    </div>
+                                    <label className="block text-xs font-semibold text-zinc-300">
+                                        Zona yang Akan Dikunjungi <span className="text-rose-500">*</span>
+                                    </label>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         {VISIT_ZONE_LIST.map((zone) => {
@@ -486,9 +484,8 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                                         setData('visit_zone', zone.key);
                                                         setClientError(null);
                                                     }}
-                                                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-                                                        isSelected ? zone.selectorActiveClass : zone.selectorInactiveClass
-                                                    }`}
+                                                    className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-2 ${isSelected ? zone.selectorActiveClass : zone.selectorInactiveClass
+                                                        }`}
                                                 >
                                                     <div className="flex items-start justify-between gap-2">
                                                         <div className="flex items-center gap-2.5">
@@ -589,8 +586,8 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                                 <div className="flex items-center justify-between">
                                                     <div className="flex items-center gap-2">
                                                         <div className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${isLeader
-                                                                ? 'bg-brand-600 text-white'
-                                                                : 'bg-zinc-800 text-zinc-300'
+                                                            ? 'bg-brand-600 text-white'
+                                                            : 'bg-zinc-800 text-zinc-300'
                                                             }`}>
                                                             {index + 1}
                                                         </div>

@@ -11,9 +11,9 @@ interface SignaturePadProps {
 export default function SignaturePad({ value, onChange, error, hideTopLabel = false }: SignaturePadProps) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
-    const [isDrawing, setIsDrawing] = useState(false);
+    const isDrawingRef = useRef(false);
+    const lastPosRef = useRef<{ x: number; y: number } | null>(null);
     const [hasDrawn, setHasDrawn] = useState(false);
-    const [lastPos, setLastPos] = useState<{ x: number; y: number } | null>(null);
     const lastWidthRef = useRef<number>(0);
 
     // Initialize canvas with high-DPI scaling & fixed crisp ink
@@ -179,8 +179,8 @@ export default function SignaturePad({ value, onChange, error, hideTopLabel = fa
         }
 
         const pos = getPos(e);
-        setIsDrawing(true);
-        setLastPos(pos);
+        isDrawingRef.current = true;
+        lastPosRef.current = pos;
 
         // Draw immediate dot so single taps register cleanly without skewing
         const canvas = canvasRef.current;
@@ -199,7 +199,7 @@ export default function SignaturePad({ value, onChange, error, hideTopLabel = fa
     };
 
     const draw = (e: React.MouseEvent | React.TouchEvent) => {
-        if (!isDrawing || !lastPos) return;
+        if (!isDrawingRef.current || !lastPosRef.current) return;
 
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -209,20 +209,20 @@ export default function SignaturePad({ value, onChange, error, hideTopLabel = fa
         const currentPos = getPos(e);
 
         ctx.beginPath();
-        ctx.moveTo(lastPos.x, lastPos.y);
+        ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
         ctx.lineTo(currentPos.x, currentPos.y);
         ctx.stroke();
 
-        setLastPos(currentPos);
+        lastPosRef.current = currentPos;
         if (!hasDrawn) {
             setHasDrawn(true);
         }
     };
 
     const stopDrawing = () => {
-        if (!isDrawing) return;
-        setIsDrawing(false);
-        setLastPos(null);
+        if (!isDrawingRef.current) return;
+        isDrawingRef.current = false;
+        lastPosRef.current = null;
 
         const trimmed = extractTrimmedBase64();
         if (trimmed) {
@@ -299,6 +299,7 @@ export default function SignaturePad({ value, onChange, error, hideTopLabel = fa
                     onTouchStart={startDrawing}
                     onTouchMove={draw}
                     onTouchEnd={stopDrawing}
+                    onTouchCancel={stopDrawing}
                     className="w-full h-44 sm:h-52 cursor-crosshair block bg-white"
                     style={{ 
                         touchAction: 'none',

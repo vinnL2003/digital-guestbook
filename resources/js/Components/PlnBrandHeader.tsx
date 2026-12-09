@@ -34,9 +34,9 @@ export default function PlnBrandHeader({
     };
 
     return (
-        <div className={`flex ${direction === 'col' ? 'flex-col items-center text-center' : 'items-center'} gap-3 ${className}`}>
+        <div className={`flex min-w-0 ${direction === 'col' ? 'flex-col items-center text-center' : 'items-center'} gap-2 sm:gap-3 ${className}`}>
             {/* Logos side-by-side */}
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                 <img
                     src="/images/Logo_PLN.png"
                     alt="Logo PT PLN (Persero)"
@@ -56,16 +56,16 @@ export default function PlnBrandHeader({
 
             {/* Optional Typography */}
             {showTitle && (
-                <div className={direction === 'col' ? 'mt-1' : ''}>
+                <div className={`min-w-0 ${direction === 'col' ? 'mt-1' : ''}`}>
                     <h2
-                        className={`font-black tracking-tight leading-tight ${
+                        className={`font-black tracking-tight leading-tight truncate ${
                             textSizes[size].title
                         } ${isLight ? 'text-zinc-900' : 'text-white'}`}
                     >
                         PT PLN (Persero)
                     </h2>
                     <p
-                        className={`font-semibold tracking-wide ${
+                        className={`font-semibold tracking-wide truncate ${
                             textSizes[size].sub
                         } ${
                             isLight

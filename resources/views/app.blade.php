@@ -23,7 +23,7 @@
         @vite(['resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
         @inertiaHead
     </head>
-    <body class="font-sans antialiased">
+    <body class="font-sans antialiased min-h-[100dvh] overflow-x-clip bg-[#061423]">
         @inertia
     </body>
 </html>

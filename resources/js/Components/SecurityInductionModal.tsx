@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     ShieldCheck,
     AlertTriangle,
@@ -143,6 +143,15 @@ export default function SecurityInductionModal({
 }: SecurityInductionModalProps) {
     const [activeZone, setActiveZone] = useState<InductionZoneKey>(initialZone);
 
+    useEffect(() => {
+        if (!isOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     const currentZone = PLN_ZONES[activeZone];
@@ -195,7 +204,7 @@ export default function SecurityInductionModal({
                 {/* ======================================================== */}
                 {/* MODAL BODY                                               */}
                 {/* ======================================================== */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+                <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5">
                     {/* OFFICIAL PREAMBLE BANNER */}
                     <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-950/40 border border-sky-800/50 flex items-start gap-3">
                         <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0 mt-0.5">

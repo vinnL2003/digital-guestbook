@@ -205,29 +205,32 @@ export default function Ticket({ visit, setting }: TicketProps) {
         <>
             <Head title={`E-Badge Tamu: ${visit.ticket_code} - ${setting.organization_name}`} />
 
-            <div className="min-h-screen bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
-                {/* Dot background */}
-                <div 
-                    className="absolute inset-0 opacity-15 pointer-events-none"
-                    style={{
-                        backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
-                        backgroundSize: '24px 24px',
-                    }}
-                />
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
+                {/* Background Effects (Strictly clipped inside container) */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* Dot background */}
+                    <div 
+                        className="absolute inset-0 opacity-15"
+                        style={{
+                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundSize: '24px 24px',
+                        }}
+                    />
 
-                {/* Soft ambient glowing electrical orbs */}
-                <div className={`absolute top-1/4 left-1/4 w-[450px] h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[140px] pointer-events-none`} />
-                <div className={`absolute bottom-10 right-1/4 w-[450px] h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[140px] pointer-events-none`} />
+                    {/* Soft ambient glowing electrical orbs (GPU-friendly on mobile) */}
+                    <div className={`absolute top-1/4 left-1/4 w-64 h-64 sm:w-[450px] sm:h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[72px] sm:blur-[130px] transform-gpu`} />
+                    <div className={`absolute bottom-10 right-1/4 w-64 h-64 sm:w-[450px] sm:h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[72px] sm:blur-[130px] transform-gpu`} />
+                </div>
 
                 {/* Header (hidden during print) */}
-                <header className="print:hidden relative z-10 border-b border-sky-900/40 bg-[#061423]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
-                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+                <header className="print:hidden relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                    <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
-                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-colors py-2 px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-all active:scale-95 py-2 px-2.5 sm:px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50 shrink-0"
                         >
-                            <ArrowLeft className="w-4 h-4" />
-                            <span>Kembali ke Halaman Depan</span>
+                            <ArrowLeft className="w-4 h-4 shrink-0" />
+                            <span>Kembali<span className="hidden sm:inline"> ke Halaman Depan</span></span>
                         </Link>
 
                         <PlnBrandHeader
@@ -244,10 +247,10 @@ export default function Ticket({ visit, setting }: TicketProps) {
                     <div className="max-w-md w-full space-y-6">
                         
                         {/* Action Bar (hidden during print) */}
-                        <div className="print:hidden flex items-center justify-between gap-2">
+                        <div className="print:hidden flex flex-wrap items-center justify-between gap-2">
                             <Link
                                 href={route('guest.check-in')}
-                                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-800/60 text-xs sm:text-sm font-medium text-sky-200 transition-all"
+                                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-800/60 text-xs sm:text-sm font-medium text-sky-200 transition-all active:scale-95"
                             >
                                 <ArrowLeft className="w-4 h-4" />
                                 <span>Input Tamu Lain</span>
@@ -257,14 +260,14 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                 <Button
                                     variant="outline"
                                     onClick={handlePrint}
-                                    className="gap-1.5 h-10 px-3.5 text-xs sm:text-sm border-sky-800 bg-sky-950/60 hover:bg-sky-900/80 text-sky-200"
+                                    className="gap-1.5 h-10 px-3 sm:px-3.5 text-xs sm:text-sm border-sky-800 bg-sky-950/60 hover:bg-sky-900/80 text-sky-200 active:scale-95 transition-transform"
                                 >
                                     <Printer className="w-4 h-4" />
                                     <span>Cetak</span>
                                 </Button>
                                 <Button
                                     onClick={handleDownloadPdf}
-                                    className="gap-1.5 h-10 px-4 text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20"
+                                    className="gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20 active:scale-95 transition-transform"
                                 >
                                     <Download className="w-4 h-4" />
                                     <span>Unduh PDF</span>

@@ -28,7 +28,7 @@ export default function Authenticated({
         useState(false);
 
     return (
-        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100">
+        <div className="min-h-[100dvh] w-full overflow-x-clip bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100">
             <nav className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-zinc-900/95">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between items-center">

@@ -46,36 +46,39 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
         <>
             <Head title={`Selamat Datang - PT PLN (Persero) UPT Manado`} />
 
-            <div className="min-h-screen bg-[#061423] text-zinc-100 flex flex-col relative overflow-hidden selection:bg-brand-500 selection:text-white">
-                {/* 21st.dev GlassFold WebGL animated gradient shader with PLN Corporate Colors */}
-                <div className="absolute inset-0 opacity-40 pointer-events-none">
-                    <GlassFold 
-                        className="w-full h-full"
-                        speed={0.25}
-                        scale={1.2}
-                        color1="#0099D8" // PLN Electric Cyan
-                        color2="#071526" // PLN Corporate Navy
-                        color3="#FFD500" // PLN Energy Lightning Gold
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white">
+                {/* Background Effects (Strictly clipped inside container) */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {/* 21st.dev GlassFold WebGL animated gradient shader with PLN Corporate Colors */}
+                    <div className="absolute inset-0 opacity-40">
+                        <GlassFold 
+                            className="w-full h-full"
+                            speed={0.25}
+                            scale={1.2}
+                            color1="#0099D8" // PLN Electric Cyan
+                            color2="#071526" // PLN Corporate Navy
+                            color3="#FFD500" // PLN Energy Lightning Gold
+                        />
+                    </div>
+
+                    {/* Modern Dot Grid Background Pattern */}
+                    <div 
+                        className="absolute inset-0 opacity-15"
+                        style={{
+                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundSize: '24px 24px',
+                        }}
                     />
+
+                    {/* Soft ambient glowing electrical orbs (GPU-friendly on mobile) */}
+                    <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 sm:w-[650px] sm:h-[650px] rounded-full bg-sky-500/15 blur-[80px] sm:blur-[160px] transform-gpu" />
+                    <div className="absolute bottom-10 right-10 w-60 h-60 sm:w-[450px] sm:h-[450px] rounded-full bg-amber-500/10 blur-[80px] sm:blur-[150px] transform-gpu" />
+                    <div className="absolute top-10 left-10 w-56 h-56 sm:w-[400px] sm:h-[400px] rounded-full bg-cyan-500/10 blur-[70px] sm:blur-[130px] transform-gpu" />
                 </div>
 
-                {/* Modern Dot Grid Background Pattern */}
-                <div 
-                    className="absolute inset-0 opacity-15 pointer-events-none"
-                    style={{
-                        backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
-                        backgroundSize: '24px 24px',
-                    }}
-                />
-
-                {/* Soft ambient glowing electrical orbs */}
-                <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] rounded-full bg-sky-500/15 blur-[160px] pointer-events-none" />
-                <div className="absolute bottom-10 right-10 w-[450px] h-[450px] rounded-full bg-amber-500/10 blur-[150px] pointer-events-none" />
-                <div className="absolute top-10 left-10 w-[400px] h-[400px] rounded-full bg-cyan-500/10 blur-[130px] pointer-events-none" />
-
                 {/* Top Navigation Bar */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/80 backdrop-blur-md px-4 sm:px-8 lg:px-12 py-3.5">
-                    <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-12 py-3 sm:py-3.5">
+                    <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         {/* Dual Logo (PLN & UPT Manado) with Organization Name */}
                         <PlnBrandHeader
                             size="md"
@@ -85,7 +88,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                         />
 
                         {/* Live Clock & Action */}
-                        <div className="flex items-center gap-4 sm:gap-6">
+                        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
                             <div className="hidden sm:flex flex-col items-end border-r border-sky-900/60 pr-5 text-right">
                                 <span className="text-sm font-bold tracking-wider text-sky-200 tabular-nums font-mono flex items-center gap-1.5">
                                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -99,7 +102,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                             {auth.user ? (
                                 <Link
                                     href={route('dashboard')}
-                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-950/80 hover:bg-sky-900/90 text-sky-200 border border-sky-700/60 transition-all hover:scale-[1.02] shadow-sm"
+                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-950/80 hover:bg-sky-900/90 text-sky-200 border border-sky-700/60 transition-all hover:scale-[1.02] active:scale-95 shadow-sm shrink-0 whitespace-nowrap"
                                 >
                                     <LayoutDashboard className="w-4 h-4 text-brand-400" />
                                     <span>Buka Dasbor</span>
@@ -107,7 +110,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                             ) : (
                                 <Link
                                     href={route('login')}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-sky-200 hover:text-white bg-sky-950/60 hover:bg-sky-900/70 border border-sky-800/60 transition-all"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-sky-200 hover:text-white bg-sky-950/60 hover:bg-sky-900/70 border border-sky-800/60 transition-all active:scale-95 shrink-0 whitespace-nowrap"
                                 >
                                     <LogIn className="w-4 h-4 text-brand-400" />
                                     <span>Masuk Petugas</span>
