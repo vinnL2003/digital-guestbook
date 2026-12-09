@@ -366,4 +366,34 @@ class GuestBookTest extends TestCase
                  ->has('setting.is_security_induction_active')
         );
     }
+
+    public function test_guest_can_register_with_visit_zone(): void
+    {
+        $division = Division::create([
+            'division_name' => 'Bagian Operasi & Pemeliharaan',
+            'is_active' => true,
+        ]);
+
+        $sampleSignature = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAAAyCAYAAACqNX6+AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAE4SURBVHgB7dKxDcIwFEXRfxo2YCMmoxfKDAgFCgtQZglGgAokUuQoInmKnq5wjnR1dd8+5/t7vN/fNf88r7f78/x5r+vn3VfXfdfYp9/63+3x/vQ1f4a9b/6c6/Z1rZ0b3uN4r/3/H/e817j19/d63c9rfL29177e0/f6r3G99y/f6z/jvf7r3/u8t2vv3v3/rv2807f3/jG/9+3f+3rf3vf6t7/3eXv93699j/f9/rfv9Z/xXv91e5/3fv8Y977e77/7vO/3f1/v9b69b+/r16/rvfa1vr1v7+vX/f/t3/3/r/3/r//t3v333v+7e/ee3937vvd+/rv3e+9//d/X3/vv/3f/37/rN87f/dfvf/v3v/t7v6/7/d/f+6/3r/7X633r/79/f15r/2/fr2vf67Xev/f/31/39/Wfvtbfftf/v/fr+vdv99/ff/dfw8g8d3R+ZzEAAAABJRU5ErkJggg==';
+
+        $response = $this->post(route('guest.check-in.store'), [
+            'visitor_name' => 'Rizky Pratama',
+            'institution' => 'PT Mitra Transmisi',
+            'phone_number' => '081299998888',
+            'division_id' => $division->id,
+            'visit_zone' => 'merah',
+            'visitor_count' => 1,
+            'purpose' => 'Inspeksi area gardu induk',
+            'signature_base64' => $sampleSignature,
+        ]);
+
+        $this->assertDatabaseHas('visits', [
+            'visitor_name' => 'Rizky Pratama',
+            'visit_zone' => 'merah',
+            'status' => 'checked_in',
+        ]);
+
+        $visit = Visit::where('visitor_name', 'Rizky Pratama')->first();
+        $response->assertRedirect(route('guest.ticket', $visit->ticket_code));
+    }
 }

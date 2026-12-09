@@ -16,6 +16,7 @@ class Visit extends Model
         'phone_number',
         'division_id',
         'destination_person',
+        'visit_zone',
         'visitor_count',
         'purpose',
         'signature_base64',

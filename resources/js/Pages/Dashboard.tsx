@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { Division, PageProps, SiteSetting, Visit } from '@/types';
+import { getVisitZone } from '@/lib/zones';
 import { 
     User,
     Users, 
@@ -294,6 +295,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 'Nomor HP': v.phone_number,
                 'Divisi Tujuan': v.destination_person ? `${v.division?.division_name || '-'} (Menemui: ${v.destination_person})` : (v.division?.division_name || '-'),
                 'Pihak yang Ditemui': v.destination_person || '-',
+                'Zona Kunjungan': getVisitZone(v.visit_zone).label,
                 'Jumlah Tamu': v.visitor_count,
                 'Keperluan': v.purpose,
                 'Waktu Masuk': formatDateTimeWITA(v.check_in_time),
@@ -718,13 +720,24 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                                 <span className="font-semibold text-brand-700 dark:text-brand-300 block">
                                                     {visit.division?.division_name || '-'}
                                                 </span>
-                                                {visit.destination_person && (
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 mt-0.5">
-                                                        <User className="w-3 h-3 text-amber-500" />
-                                                        Menemui: {visit.destination_person}
-                                                    </span>
-                                                )}
-                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5" title={visit.purpose}>
+                                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                                    {(() => {
+                                                        const zone = getVisitZone(visit.visit_zone);
+                                                        return (
+                                                            <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${zone.dashboardPillClass}`}>
+                                                                <span className={`w-1.5 h-1.5 rounded-full ${zone.dotClass}`} />
+                                                                {zone.shortLabel}
+                                                            </span>
+                                                        );
+                                                    })()}
+                                                    {visit.destination_person && (
+                                                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800">
+                                                            <User className="w-3 h-3 text-amber-500" />
+                                                            Menemui: {visit.destination_person}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1" title={visit.purpose}>
                                                     {visit.purpose}
                                                 </p>
                                             </td>
@@ -867,6 +880,18 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                                     </span>
                                                 )}
                                             </div>
+                                        </div>
+                                        <div className="flex items-center justify-between pt-1">
+                                            <span className="text-zinc-500 font-medium">Zona Kunjungan:</span>
+                                            {(() => {
+                                                const zone = getVisitZone(visit.visit_zone);
+                                                return (
+                                                    <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${zone.dashboardPillClass}`}>
+                                                        <span className={`w-1.5 h-1.5 rounded-full ${zone.dotClass}`} />
+                                                        {zone.label}
+                                                    </span>
+                                                );
+                                            })()}
                                         </div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-zinc-500 font-medium">Waktu:</span>

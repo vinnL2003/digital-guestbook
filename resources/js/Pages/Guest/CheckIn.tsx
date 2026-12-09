@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Division, SiteSetting } from '@/types';
+import { Division, SiteSetting, VisitZone } from '@/types';
+import { VISIT_ZONE_LIST } from '@/lib/zones';
 import SignaturePad from '@/Components/SignaturePad';
 import {
     Building2,
@@ -45,6 +46,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         phone_number: string;
         division_id: string;
         destination_person: string;
+        visit_zone: '' | VisitZone;
         visitor_count: number;
         purpose: string;
         signature_base64: string;
@@ -55,6 +57,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         phone_number: '',
         division_id: divisions.length > 0 ? divisions[0].id.toString() : '',
         destination_person: '',
+        visit_zone: '',
         visitor_count: 1,
         purpose: '',
         signature_base64: '',
@@ -177,6 +180,14 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         if (isCustomPerson && !data.destination_person.trim()) {
             setClientError('Mohon sebutkan nama orang atau pegawai yang ingin Anda temui!');
             const el = document.getElementById('destination-person-input');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        // Validate Visit Zone selection
+        if (!data.visit_zone) {
+            setClientError('Mohon pilih zona yang akan Anda kunjungi terlebih dahulu!');
+            const el = document.getElementById('visit-zone-section');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
@@ -452,6 +463,68 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         )}
                                     </div>
                                 )}
+
+                                {/* Pemilihan Zona yang Akan Dikunjungi */}
+                                <div id="visit-zone-section" className="space-y-2.5 pt-1">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                        <label className="block text-xs font-semibold text-zinc-300">
+                                            Zona yang Akan Dikunjungi <span className="text-rose-500">*</span>
+                                        </label>
+                                        <span className="text-[11px] text-sky-300/80">
+                                            Warna kartu E-Badge akan otomatis mengikuti zona yang dipilih
+                                        </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        {VISIT_ZONE_LIST.map((zone) => {
+                                            const isSelected = data.visit_zone === zone.key;
+                                            return (
+                                                <button
+                                                    key={zone.key}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setData('visit_zone', zone.key);
+                                                        setClientError(null);
+                                                    }}
+                                                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                                                        isSelected ? zone.selectorActiveClass : zone.selectorInactiveClass
+                                                    }`}
+                                                >
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="flex items-center gap-2.5">
+                                                            <span className={`w-3.5 h-3.5 rounded-full flex-shrink-0 ${zone.dotClass}`} />
+                                                            <div>
+                                                                <span className="text-xs font-bold text-white block leading-tight">
+                                                                    {zone.label}
+                                                                </span>
+                                                                <span className={`text-[10px] font-semibold ${zone.accentTextClass}`}>
+                                                                    {zone.vitalStatus} • {zone.riskLabel}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        {isSelected ? (
+                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${zone.pillClass}`}>
+                                                                <CheckCircle2 className="w-3 h-3" />
+                                                                Dipilih
+                                                            </span>
+                                                        ) : (
+                                                            <span className="w-4 h-4 rounded-full border border-zinc-600/80 flex-shrink-0 mt-0.5" />
+                                                        )}
+                                                    </div>
+
+                                                    <p className="text-[11px] text-zinc-300/85 leading-snug">
+                                                        {zone.accessNote}
+                                                    </p>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {errors.visit_zone && (
+                                        <p className="text-xs text-rose-400 mt-1">{errors.visit_zone}</p>
+                                    )}
+                                </div>
 
                                 {/* Keperluan Kunjungan */}
                                 <div>

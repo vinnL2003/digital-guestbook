@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { SiteSetting, Visit } from '@/types';
+import { getVisitZone } from '@/lib/zones';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import { 
     ArrowLeft, 
@@ -230,6 +231,22 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
 
                                 {/* Details Grid */}
                                 <div className="space-y-3">
+                                    {(() => {
+                                        const zoneTheme = getVisitZone(visit.visit_zone);
+                                        return (
+                                            <div className={`p-3 rounded-2xl border ${zoneTheme.accentBorderClass} flex items-center justify-between gap-2`}>
+                                                <div className="flex items-center gap-2">
+                                                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${zoneTheme.dotClass}`} />
+                                                    <span className={`text-xs font-bold ${zoneTheme.accentTextClass}`}>
+                                                        {zoneTheme.label}
+                                                    </span>
+                                                </div>
+                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${zoneTheme.pillClass}`}>
+                                                    {zoneTheme.vitalStatus}
+                                                </span>
+                                            </div>
+                                        );
+                                    })()}
                                     <div className="p-3.5 rounded-2xl bg-[#061423]/70 border border-sky-900/60">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400 block mb-0.5">
                                             Nama Tamu / Penanggung Jawab

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { SiteSetting, Visit } from '@/types';
+import { getVisitZone } from '@/lib/zones';
 import confetti from 'canvas-confetti';
 import { 
     CheckCircle2, 
@@ -39,6 +40,7 @@ interface TicketProps {
 
 export default function Ticket({ visit, setting }: TicketProps) {
     const ticketRef = useRef<HTMLDivElement | null>(null);
+    const zoneTheme = getVisitZone(visit.visit_zone);
 
     // Fire confetti on ticket generated
     useEffect(() => {
@@ -47,12 +49,12 @@ export default function Ticket({ visit, setting }: TicketProps) {
                 particleCount: 80,
                 spread: 70,
                 origin: { y: 0.6 },
-                colors: ['#0e8ce4', '#10b981', '#6366f1', '#f59e0b'],
+                colors: zoneTheme.confettiColors,
             });
         } catch (e) {
             // ignore if blocked
         }
-    }, []);
+    }, [visit.visit_zone]);
 
     const handlePrint = () => {
         window.print();
@@ -71,10 +73,10 @@ export default function Ticket({ visit, setting }: TicketProps) {
             format: [105, 148 + extraHeight], // Dynamic A6 height
         });
 
-        // Header (PLN Blue #0099D8 & PLN Yellow #FFD500 Accent)
-        doc.setFillColor(0, 153, 216);
+        // Header (Colored by Visit Zone)
+        doc.setFillColor(...zoneTheme.pdfRgb);
         doc.rect(0, 0, 105, 18, 'F');
-        doc.setFillColor(255, 213, 0);
+        doc.setFillColor(...zoneTheme.pdfAccentRgb);
         doc.rect(0, 18, 105, 1.5, 'F');
 
         doc.setTextColor(255, 255, 255);
@@ -83,7 +85,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
         doc.text('PT PLN (PERSERO) UPT MANADO', 52.5, 8.5, { align: 'center' });
         doc.setFontSize(7.5);
         doc.setFont('helvetica', 'normal');
-        doc.text('E-BADGE RESMI KUNJUNGAN TAMU', 52.5, 13.5, { align: 'center' });
+        doc.text(`E-BADGE RESMI • ${zoneTheme.shortLabel.toUpperCase()}`, 52.5, 13.5, { align: 'center' });
 
         // Ticket Code Box
         doc.setFillColor(243, 248, 252);
@@ -93,7 +95,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
         doc.text('ID BADGE / TIKET KUNJUNGAN', 52.5, 28, { align: 'center' });
         doc.setFontSize(13);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(0, 153, 216);
+        doc.setTextColor(...zoneTheme.pdfRgb);
         doc.text(visit.ticket_code, 52.5, 34, { align: 'center' });
 
         // Visitor Details Table
@@ -119,6 +121,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                 ['Instansi / Asal', `: ${visit.institution}`],
                 ['Nomor Telepon', `: ${visit.phone_number}`],
                 ['Tujuan Divisi', `: ${visit.division ? visit.division.division_name : '-'}`],
+                ['Zona Kunjungan', `: ${zoneTheme.label}`],
                 ...(visit.destination_person ? [['Menemui (Pihak)', `: ${visit.destination_person}`]] : []),
                 ['Lokasi Ruangan', `: ${visit.division?.room_location || '-'}`],
                 ['Jumlah Tamu', `: ${visit.visitor_count} Orang`],
@@ -213,8 +216,8 @@ export default function Ticket({ visit, setting }: TicketProps) {
                 />
 
                 {/* Soft ambient glowing electrical orbs */}
-                <div className="absolute top-1/4 left-1/4 w-[450px] h-[450px] rounded-full bg-sky-500/15 blur-[140px] pointer-events-none" />
-                <div className="absolute bottom-10 right-1/4 w-[450px] h-[450px] rounded-full bg-amber-500/10 blur-[140px] pointer-events-none" />
+                <div className={`absolute top-1/4 left-1/4 w-[450px] h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[140px] pointer-events-none`} />
+                <div className={`absolute bottom-10 right-1/4 w-[450px] h-[450px] rounded-full ${zoneTheme.ambientOrbClass} blur-[140px] pointer-events-none`} />
 
                 {/* Header (hidden during print) */}
                 <header className="print:hidden relative z-10 border-b border-sky-900/40 bg-[#061423]/85 backdrop-blur-md px-4 sm:px-6 py-3.5">
@@ -276,31 +279,41 @@ export default function Ticket({ visit, setting }: TicketProps) {
                             <ShineBorder
                                 borderWidth={2}
                                 duration={3.5}
-                                gradient="from-[#0099D8] via-[#FFD500] to-[#0284c7]"
-                                className="w-full rounded-3xl bg-sky-950/40 border-sky-900/60 shadow-2xl backdrop-blur-xl"
+                                gradient={zoneTheme.shineGradient}
+                                className={`w-full rounded-3xl ${zoneTheme.badgeWrapperClass}`}
                             >
                                 <Card className="relative h-full rounded-3xl border-0 ring-0 bg-transparent overflow-hidden text-zinc-100">
                                     
+                                    {/* Zone Color Classification Strip */}
+                                    <div className={`px-4 py-2.5 flex items-center justify-between gap-2 ${zoneTheme.bannerStripClass}`}>
+                                        <span className="text-[11px] font-black tracking-wider uppercase truncate">
+                                            {zoneTheme.cardTitle}
+                                        </span>
+                                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-black/20 uppercase shrink-0">
+                                            {zoneTheme.vitalStatus}
+                                        </span>
+                                    </div>
+
                                     {/* Badge Top Header with Official PLN Dual Logos */}
-                                    <CardHeader className="p-5 sm:p-6 pb-4 border-b border-sky-900/60 bg-sky-950/30">
+                                    <CardHeader className={`p-5 sm:p-6 pb-4 ${zoneTheme.headerBgClass}`}>
                                         {/* Dual Logo Row */}
-                                        <div className="flex items-center justify-between pb-3 border-b border-sky-900/50">
+                                        <div className="flex items-center justify-between pb-3 border-b border-white/10">
                                             <div className="flex items-center gap-2 sm:gap-2.5">
                                                 <img
                                                     src="/images/Logo_PLN.png"
                                                     alt="PLN"
                                                     className="h-8 w-auto object-contain"
                                                 />
-                                                <div className="h-6 w-px bg-sky-700/60" />
+                                                <div className="h-6 w-px bg-white/20" />
                                                 <img
                                                     src="/images/Logo_UPT_Manado.png"
                                                     alt="UPT Manado"
                                                     className="h-7 w-auto object-contain"
                                                 />
                                             </div>
-                                            <Badge className="gap-1 bg-amber-400/10 text-amber-300 border-amber-400/30 px-2 py-0.5 text-[10px] font-bold">
-                                                <Zap className="size-3 text-amber-400 animate-pulse" />
-                                                VISITOR PASS
+                                            <Badge className={`gap-1.5 px-2.5 py-0.5 text-[10px] font-bold border ${zoneTheme.pillClass}`}>
+                                                <span className={`size-2 rounded-full ${zoneTheme.dotClass}`} />
+                                                {zoneTheme.shortLabel.toUpperCase()}
                                             </Badge>
                                         </div>
 
@@ -358,6 +371,24 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                                         #{visit.ticket_code}
                                                     </span>
                                                 </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Zone Classification Info Box */}
+                                        <div className={`p-3.5 rounded-2xl border ${zoneTheme.accentBorderClass} flex items-start gap-3`}>
+                                            <span className={`w-3 h-3 rounded-full mt-1 flex-shrink-0 ${zoneTheme.dotClass}`} />
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className={`text-xs font-extrabold ${zoneTheme.accentTextClass}`}>
+                                                        {zoneTheme.label}
+                                                    </span>
+                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${zoneTheme.pillClass}`}>
+                                                        {zoneTheme.riskLabel}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-zinc-300 mt-1 leading-snug">
+                                                    {zoneTheme.accessNote}
+                                                </p>
                                             </div>
                                         </div>
 

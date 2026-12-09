@@ -197,190 +197,190 @@ export default function SecurityInductionModal({
                 {/* ======================================================== */}
                 <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
                     {/* OFFICIAL PREAMBLE BANNER */}
-                            <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-950/40 border border-sky-800/50 flex items-start gap-3">
-                                <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                    <ShieldCheck className="w-4 h-4" />
-                                </div>
-                                <div className="text-xs text-sky-200/90 leading-relaxed font-sans">
-                                    <span className="font-bold text-white">Ketentuan Umum: </span>
-                                    Sesuai dengan penerapan Sistem Manajemen Pengamanan (SMP) di wilayah kerja PT PLN (Persero) Unit Pelaksana Transmisi Manado, maka setiap tamu dipersyaratkan memahami dan melaksanakan peraturan keamanan yang dibuat sebagai berikut:
-                                </div>
-                            </div>
+                    <div className="p-3.5 sm:p-4 rounded-2xl bg-sky-950/40 border border-sky-800/50 flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <ShieldCheck className="w-4 h-4" />
+                        </div>
+                        <div className="text-xs text-sky-200/90 leading-relaxed font-sans">
+                            <span className="font-bold text-white">Ketentuan Umum: </span>
+                            Sesuai dengan penerapan Sistem Manajemen Pengamanan (SMP) di wilayah kerja PT PLN (Persero) Unit Pelaksana Transmisi Manado, maka setiap tamu dipersyaratkan memahami dan melaksanakan peraturan keamanan yang dibuat sebagai berikut:
+                        </div>
+                    </div>
 
-                            {/* INTERACTIVE 4 ZONE TABS */}
-                            <div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-[11px] font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
-                                        <Layers className="w-3.5 h-3.5 text-sky-400" />
-                                        <span>Pilih Zonasi Pengamanan:</span>
-                                    </span>
-                                    <span className="text-[11px] text-sky-400/80 hidden sm:inline">
-                                        Klik untuk melihat ketentuan masing-masing zona
-                                    </span>
-                                </div>
+                    {/* INTERACTIVE 4 ZONE TABS */}
+                    <div>
+                        <div className="flex items-center justify-between mb-2">
+                            <span className="text-[11px] font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1.5">
+                                <Layers className="w-3.5 h-3.5 text-sky-400" />
+                                <span>Pilih Zonasi Pengamanan:</span>
+                            </span>
+                            <span className="text-[11px] text-sky-400/80 hidden sm:inline">
+                                Klik untuk melihat ketentuan masing-masing zona
+                            </span>
+                        </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                                    {ZONE_KEYS.map((key) => {
-                                        const z = PLN_ZONES[key];
-                                        const isActive = activeZone === key;
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            {ZONE_KEYS.map((key) => {
+                                const z = PLN_ZONES[key];
+                                const isActive = activeZone === key;
 
-                                        let activeCardStyle = '';
-                                        if (key === 'merah') {
-                                            activeCardStyle = isActive
-                                                ? 'bg-gradient-to-br from-red-950/90 via-red-900/60 to-slate-950 border-red-500 ring-2 ring-red-500/50 shadow-lg shadow-red-950/80'
-                                                : 'bg-red-950/20 border-red-900/40 hover:bg-red-950/40 hover:border-red-700/60';
-                                        } else if (key === 'kuning') {
-                                            activeCardStyle = isActive
-                                                ? 'bg-gradient-to-br from-amber-950/90 via-amber-900/60 to-slate-950 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-950/80'
-                                                : 'bg-amber-950/20 border-amber-900/40 hover:bg-amber-950/40 hover:border-amber-700/60';
-                                        } else if (key === 'biru') {
-                                            activeCardStyle = isActive
-                                                ? 'bg-gradient-to-br from-sky-950/90 via-sky-900/60 to-slate-950 border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-950/80'
-                                                : 'bg-sky-950/20 border-sky-900/40 hover:bg-sky-950/40 hover:border-sky-700/60';
-                                        } else {
-                                            activeCardStyle = isActive
-                                                ? 'bg-gradient-to-br from-emerald-950/90 via-emerald-900/60 to-slate-950 border-emerald-400 ring-2 ring-emerald-400/50 shadow-lg shadow-emerald-950/80'
-                                                : 'bg-emerald-950/20 border-emerald-900/40 hover:bg-emerald-950/40 hover:border-emerald-700/60';
-                                        }
+                                let activeCardStyle = '';
+                                if (key === 'merah') {
+                                    activeCardStyle = isActive
+                                        ? 'bg-gradient-to-br from-red-950/90 via-red-900/60 to-slate-950 border-red-500 ring-2 ring-red-500/50 shadow-lg shadow-red-950/80'
+                                        : 'bg-red-950/20 border-red-900/40 hover:bg-red-950/40 hover:border-red-700/60';
+                                } else if (key === 'kuning') {
+                                    activeCardStyle = isActive
+                                        ? 'bg-gradient-to-br from-amber-950/90 via-amber-900/60 to-slate-950 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-950/80'
+                                        : 'bg-amber-950/20 border-amber-900/40 hover:bg-amber-950/40 hover:border-amber-700/60';
+                                } else if (key === 'biru') {
+                                    activeCardStyle = isActive
+                                        ? 'bg-gradient-to-br from-sky-950/90 via-sky-900/60 to-slate-950 border-sky-400 ring-2 ring-sky-400/50 shadow-lg shadow-sky-950/80'
+                                        : 'bg-sky-950/20 border-sky-900/40 hover:bg-sky-950/40 hover:border-sky-700/60';
+                                } else {
+                                    activeCardStyle = isActive
+                                        ? 'bg-gradient-to-br from-emerald-950/90 via-emerald-900/60 to-slate-950 border-emerald-400 ring-2 ring-emerald-400/50 shadow-lg shadow-emerald-950/80'
+                                        : 'bg-emerald-950/20 border-emerald-900/40 hover:bg-emerald-950/40 hover:border-emerald-700/60';
+                                }
 
-                                        return (
-                                            <button
-                                                key={key}
-                                                type="button"
-                                                onClick={() => setActiveZone(key)}
-                                                className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer ${activeCardStyle}`}
-                                            >
-                                                <div className="flex items-center justify-between gap-1 mb-1">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className={`w-2.5 h-2.5 rounded-full ${z.dotGlow}`} />
-                                                        <span className="font-extrabold text-xs text-white">
-                                                            {z.colorName}
-                                                        </span>
-                                                    </div>
-                                                    <span className="text-[10px] font-bold text-zinc-400 opacity-60">
-                                                        #{z.number}
-                                                    </span>
-                                                </div>
-
-                                                <div className="text-[11px] font-semibold text-zinc-300 truncate">
-                                                    {z.name}
-                                                </div>
-
-                                                <div className="mt-1 flex items-center justify-between">
-                                                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${key === 'merah' ? 'bg-red-500/20 text-red-300' :
-                                                            key === 'kuning' ? 'bg-amber-500/20 text-amber-300' :
-                                                                key === 'biru' ? 'bg-sky-500/20 text-sky-300' :
-                                                                    'bg-emerald-500/20 text-emerald-300'
-                                                        }`}>
-                                                        {z.riskBadge}
-                                                    </span>
-                                                    {isActive && (
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                                                    )}
-                                                </div>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            {/* ACTIVE ZONE SHOWCASE CARD */}
-                            <div className={`rounded-3xl border ${currentZone.borderColor} ${currentZone.bgAccent} p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden shadow-2xl transition-all`}>
-
-                                {/* Ambient Glow */}
-                                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-
-                                {/* Zone Header */}
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-                                    <div className="flex items-start gap-3.5">
-                                        <div className={`w-12 h-12 rounded-2xl ${currentZone.bgAccent} border ${currentZone.borderColor} flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                                            <CurrentIcon className={`w-6 h-6 ${currentZone.textColor}`} />
-                                        </div>
-                                        <div>
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <h4 className="text-base sm:text-lg font-black text-white tracking-tight">
-                                                    {currentZone.number}. {currentZone.title}
-                                                </h4>
-                                                <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${currentZone.borderColor} ${currentZone.textColor} bg-black/40`}>
-                                                    {currentZone.riskBadge}
+                                return (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        onClick={() => setActiveZone(key)}
+                                        className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden group cursor-pointer ${activeCardStyle}`}
+                                    >
+                                        <div className="flex items-center justify-between gap-1 mb-1">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className={`w-2.5 h-2.5 rounded-full ${z.dotGlow}`} />
+                                                <span className="font-extrabold text-xs text-white">
+                                                    {z.colorName}
                                                 </span>
                                             </div>
-                                            <p className="text-xs text-zinc-300 mt-0.5">
-                                                Klasifikasi Keamanan: <span className="font-bold text-white">{currentZone.vitalStatus}</span>
-                                            </p>
+                                            <span className="text-[10px] font-bold text-zinc-400 opacity-60">
+                                                #{z.number}
+                                            </span>
                                         </div>
-                                    </div>
 
-                                    {/* Prev / Next controls */}
-                                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                                        <button
-                                            type="button"
-                                            disabled={!prevZone}
-                                            onClick={() => prevZone && setActiveZone(prevZone)}
-                                            className="px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer"
-                                        >
-                                            <ChevronLeft className="w-3.5 h-3.5" />
-                                            <span className="hidden sm:inline">Sebelumnya</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            disabled={!nextZone}
-                                            onClick={() => nextZone && setActiveZone(nextZone)}
-                                            className="px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer"
-                                        >
-                                            <span className="hidden sm:inline">Selanjutnya</span>
-                                            <ChevronRight className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
+                                        <div className="text-[11px] font-semibold text-zinc-300 truncate">
+                                            {z.name}
+                                        </div>
+
+                                        <div className="mt-1 flex items-center justify-between">
+                                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${key === 'merah' ? 'bg-red-500/20 text-red-300' :
+                                                key === 'kuning' ? 'bg-amber-500/20 text-amber-300' :
+                                                    key === 'biru' ? 'bg-sky-500/20 text-sky-300' :
+                                                        'bg-emerald-500/20 text-emerald-300'
+                                                }`}>
+                                                {z.riskBadge}
+                                            </span>
+                                            {isActive && (
+                                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                                            )}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* ACTIVE ZONE SHOWCASE CARD */}
+                    <div className={`rounded-3xl border ${currentZone.borderColor} ${currentZone.bgAccent} p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden shadow-2xl transition-all`}>
+
+                        {/* Ambient Glow */}
+                        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
+
+                        {/* Zone Header */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                            <div className="flex items-start gap-3.5">
+                                <div className={`w-12 h-12 rounded-2xl ${currentZone.bgAccent} border ${currentZone.borderColor} flex items-center justify-center flex-shrink-0 shadow-lg`}>
+                                    <CurrentIcon className={`w-6 h-6 ${currentZone.textColor}`} />
                                 </div>
-
-                                {/* Section 1: Definisi Daerah/Lokasi (Exact Text from Document) */}
-                                <div className="mt-4 p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1.5">
-                                    <div className="flex items-center gap-2 text-xs font-bold text-white">
-                                        <span className={`w-2 h-2 rounded-full ${currentZone.dotGlow}`} />
-                                        <span>Karakteristik & Definisi Daerah/Lokasi:</span>
+                                <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h4 className="text-base sm:text-lg font-black text-white tracking-tight">
+                                            {currentZone.number}. {currentZone.title}
+                                        </h4>
+                                        <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${currentZone.borderColor} ${currentZone.textColor} bg-black/40`}>
+                                            {currentZone.riskBadge}
+                                        </span>
                                     </div>
-                                    <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed font-sans">
-                                        {currentZone.definition}
+                                    <p className="text-xs text-zinc-300 mt-0.5">
+                                        Klasifikasi Keamanan: <span className="font-bold text-white">{currentZone.vitalStatus}</span>
                                     </p>
                                 </div>
+                            </div>
 
-                                {/* Section 2: Two Pillars from Document (Penandaan/Pembatasan & Pemberlakuan) */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                                    {/* Pillar 1: Penandaan / Pembatasan */}
-                                    <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
-                                        <div className="flex items-center gap-2 text-xs font-bold text-white">
-                                            <Tag className={`w-4 h-4 ${currentZone.textColor}`} />
-                                            <span>Penandaan / Pembatasan:</span>
-                                        </div>
-                                        <ul className="text-xs text-zinc-200 space-y-2">
-                                            {currentZone.markings.map((item, i) => (
-                                                <li key={i} className="flex items-start gap-2">
-                                                    <span className={`mt-0.5 font-bold ${currentZone.textColor}`}>•</span>
-                                                    <span className="leading-snug">{item}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                            {/* Prev / Next controls */}
+                            <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                                <button
+                                    type="button"
+                                    disabled={!prevZone}
+                                    onClick={() => prevZone && setActiveZone(prevZone)}
+                                    className="px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer"
+                                >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                    <span className="hidden sm:inline">Sebelumnya</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={!nextZone}
+                                    onClick={() => nextZone && setActiveZone(nextZone)}
+                                    className="px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-1 cursor-pointer"
+                                >
+                                    <span className="hidden sm:inline">Selanjutnya</span>
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </div>
 
-                                    {/* Pillar 2: Pemberlakuan */}
-                                    <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
-                                        <div className="flex items-center gap-2 text-xs font-bold text-white">
-                                            <KeyRound className={`w-4 h-4 ${currentZone.textColor}`} />
-                                            <span>Pemberlakuan:</span>
-                                        </div>
-                                        <div className="p-3 rounded-xl bg-black/30 border border-white/10 text-xs text-zinc-200 leading-relaxed">
-                                            {currentZone.pemberlakuan}
-                                        </div>
-                                    </div>
+                        {/* Section 1: Definisi Daerah/Lokasi (Exact Text from Document) */}
+                        <div className="mt-4 p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1.5">
+                            <div className="flex items-center gap-2 text-xs font-bold text-white">
+                                <span className={`w-2 h-2 rounded-full ${currentZone.dotGlow}`} />
+                                <span>Karakteristik & Definisi Daerah/Lokasi:</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed font-sans">
+                                {currentZone.definition}
+                            </p>
+                        </div>
+
+                        {/* Section 2: Two Pillars from Document (Penandaan/Pembatasan & Pemberlakuan) */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            {/* Pillar 1: Penandaan / Pembatasan */}
+                            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+                                <div className="flex items-center gap-2 text-xs font-bold text-white">
+                                    <Tag className={`w-4 h-4 ${currentZone.textColor}`} />
+                                    <span>Penandaan / Pembatasan:</span>
                                 </div>
-
+                                <ul className="text-xs text-zinc-200 space-y-2">
+                                    {currentZone.markings.map((item, i) => (
+                                        <li key={i} className="flex items-start gap-2">
+                                            <span className={`mt-0.5 font-bold ${currentZone.textColor}`}>•</span>
+                                            <span className="leading-snug">{item}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
 
-                            {/* OFFICIAL FOOTER NOTICE */}
-                            <div className="p-3 rounded-xl bg-black/30 border border-sky-900/50 text-[11px] text-sky-300/80 text-center font-sans">
-                                <em>"Peraturan ini akan selalu ditinjau dan diubah sewaktu-waktu sesuai perkembangan yang ada."</em>
+                            {/* Pillar 2: Pemberlakuan */}
+                            <div className="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+                                <div className="flex items-center gap-2 text-xs font-bold text-white">
+                                    <KeyRound className={`w-4 h-4 ${currentZone.textColor}`} />
+                                    <span>Pemberlakuan:</span>
+                                </div>
+                                <div className="p-3 rounded-xl bg-black/30 border border-white/10 text-xs text-zinc-200 leading-relaxed">
+                                    {currentZone.pemberlakuan}
+                                </div>
                             </div>
+                        </div>
+
+                    </div>
+
+                    {/* OFFICIAL FOOTER NOTICE */}
+                    <div className="p-3 rounded-xl bg-black/30 border border-sky-900/50 text-[11px] text-sky-300/80 text-center font-sans">
+                        <em>"Peraturan ini akan selalu ditinjau dan diubah sewaktu-waktu sesuai perkembangan yang ada."</em>
+                    </div>
                 </div>
 
                 {/* ======================================================== */}

@@ -27,6 +27,8 @@ export interface VisitMember {
     created_at?: string;
 }
 
+export type VisitZone = 'merah' | 'kuning' | 'biru' | 'hijau';
+
 export interface Visit {
     id: number;
     ticket_code: string;
@@ -35,6 +37,7 @@ export interface Visit {
     phone_number: string;
     division_id: number;
     destination_person?: string | null;
+    visit_zone?: VisitZone | null;
     visitor_count: number;
     purpose: string;
     signature_base64: string;
