@@ -42,18 +42,24 @@ export default function Ticket({ visit, setting }: TicketProps) {
     const ticketRef = useRef<HTMLDivElement | null>(null);
     const zoneTheme = getVisitZone(visit.visit_zone);
 
-    // Fire confetti on ticket generated
+    // Fire confetti slightly after initial paint so badge animation stays silky smooth
     useEffect(() => {
-        try {
-            confetti({
-                particleCount: 80,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: zoneTheme.confettiColors,
-            });
-        } catch (e) {
-            // ignore if blocked
-        }
+        const timer = window.setTimeout(() => {
+            try {
+                const isMobile = window.innerWidth < 640;
+                confetti({
+                    particleCount: isMobile ? 30 : 55,
+                    spread: isMobile ? 55 : 70,
+                    origin: { y: 0.6 },
+                    colors: zoneTheme.confettiColors,
+                    disableForReducedMotion: true,
+                });
+            } catch (e) {
+                // ignore if blocked
+            }
+        }, 180);
+
+        return () => window.clearTimeout(timer);
     }, [visit.visit_zone]);
 
     const handlePrint = () => {
@@ -490,7 +496,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                                 ) : (
                                                     <div>
                                                         <div className="flex items-center gap-1.5 mt-1">
-                                                            <span className="size-2 rounded-full bg-emerald-400 animate-ping" />
+                                                            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
                                                             <p className="text-xs font-bold text-emerald-400">
                                                                 Diizinkan Masuk
                                                             </p>

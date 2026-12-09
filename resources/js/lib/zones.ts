@@ -40,7 +40,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         selectorInactiveClass:
             'bg-red-950/20 border-red-900/50 hover:bg-red-950/40 hover:border-red-600/70',
         shineGradient: 'from-red-500 via-rose-400 to-red-600',
-        badgeWrapperClass: 'bg-red-950/35 border-red-700/60 shadow-2xl shadow-red-950/40 backdrop-blur-xl',
+        badgeWrapperClass: 'bg-red-950/35 border-red-700/60 shadow-2xl shadow-red-950/40',
         bannerStripClass: 'bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white',
         headerBgClass: 'border-b border-red-800/60 bg-red-950/40',
         pillClass: 'bg-red-500/15 text-red-300 border-red-500/40',
@@ -66,7 +66,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         selectorInactiveClass:
             'bg-amber-950/20 border-amber-900/50 hover:bg-amber-950/40 hover:border-amber-600/70',
         shineGradient: 'from-amber-400 via-yellow-300 to-amber-500',
-        badgeWrapperClass: 'bg-amber-950/30 border-amber-600/60 shadow-2xl shadow-amber-950/40 backdrop-blur-xl',
+        badgeWrapperClass: 'bg-amber-950/30 border-amber-600/60 shadow-2xl shadow-amber-950/40',
         bannerStripClass: 'bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-400 text-zinc-950',
         headerBgClass: 'border-b border-amber-800/60 bg-amber-950/35',
         pillClass: 'bg-amber-400/15 text-amber-300 border-amber-400/40',
@@ -92,7 +92,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         selectorInactiveClass:
             'bg-sky-950/20 border-sky-900/50 hover:bg-sky-950/40 hover:border-sky-600/70',
         shineGradient: 'from-sky-400 via-blue-500 to-cyan-400',
-        badgeWrapperClass: 'bg-sky-950/40 border-sky-700/60 shadow-2xl shadow-sky-950/40 backdrop-blur-xl',
+        badgeWrapperClass: 'bg-sky-950/40 border-sky-700/60 shadow-2xl shadow-sky-950/40',
         bannerStripClass: 'bg-gradient-to-r from-sky-600 via-blue-600 to-sky-600 text-white',
         headerBgClass: 'border-b border-sky-800/60 bg-sky-950/40',
         pillClass: 'bg-sky-500/15 text-sky-300 border-sky-400/40',
@@ -118,7 +118,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         selectorInactiveClass:
             'bg-emerald-950/20 border-emerald-900/50 hover:bg-emerald-950/40 hover:border-emerald-600/70',
         shineGradient: 'from-emerald-400 via-green-500 to-teal-400',
-        badgeWrapperClass: 'bg-emerald-950/35 border-emerald-700/60 shadow-2xl shadow-emerald-950/40 backdrop-blur-xl',
+        badgeWrapperClass: 'bg-emerald-950/35 border-emerald-700/60 shadow-2xl shadow-emerald-950/40',
         bannerStripClass: 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-600 text-white',
         headerBgClass: 'border-b border-emerald-800/60 bg-emerald-950/40',
         pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40',

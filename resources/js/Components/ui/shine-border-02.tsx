@@ -28,16 +28,21 @@ export const ShineBorder = ({
   return (
     <>
       <style>{`
-        @keyframes shine-scan {
-          0% { mask-position: 0% -100%; -webkit-mask-position: 0% -100%; }
-          100% { mask-position: 0% 200%; -webkit-mask-position: 0% 200%; }
+        @keyframes shine-scan-gpu {
+          0% { transform: translate3d(0, -100%, 0); }
+          100% { transform: translate3d(0, 280%, 0); }
         }
-        .animate-shine-scan {
-          mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 25%, transparent 40%);
-          -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 25%, transparent 40%);
-          mask-size: 100% 300%;
-          -webkit-mask-size: 100% 300%;
-          animation: shine-scan var(--duration, 3s) linear infinite;
+        .animate-shine-scan-gpu {
+          will-change: transform;
+          animation: shine-scan-gpu var(--duration, 3s) linear infinite;
+          -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 35%, black 65%, transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, black 35%, black 65%, transparent 100%);
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-shine-scan-gpu {
+            animation: none;
+            transform: translate3d(0, 80%, 0);
+          }
         }
       `}</style>
       <div
@@ -47,20 +52,19 @@ export const ShineBorder = ({
         )}
         style={{ "--bw": `${borderWidth}px` } as React.CSSProperties}
       >
-        {/* Animated Scanner Layer */}
-        <div className="absolute inset-0 pointer-events-none z-0">
-          <div className="absolute inset-0 rounded-2xl border border-secondary/20 pointer-events-none -z-10" />
+        {/* GPU-Composited Animated Scanner Layer (translate3d only, zero repaint) */}
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <div
             className={cn(
-              "absolute inset-0 bg-gradient-to-b animate-shine-scan opacity-90 blur-sm",
+              "w-full h-[38%] bg-gradient-to-b animate-shine-scan-gpu opacity-90",
               gradient,
             )}
             style={{ "--duration": `${duration}s` } as React.CSSProperties}
           />
         </div>
 
-        {/* Content Layer */}
-        <div className="relative z-10 rounded-2xl bg-card h-full">
+        {/* Opaque Inner Content Layer so scanner glow only travels along the border */}
+        <div className="relative z-10 rounded-[22px] bg-[#071526] h-full overflow-hidden">
           {children}
         </div>
       </div>
