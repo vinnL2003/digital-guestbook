@@ -28,8 +28,8 @@ export default function Authenticated({
         useState(false);
 
     return (
-        <div className="min-h-[100dvh] w-full overflow-x-clip bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100">
-            <nav className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-zinc-900/95">
+        <div className="min-h-[100dvh] w-full overflow-x-clip bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100 print:bg-white print:text-zinc-900">
+            <nav className="print:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-zinc-900/95">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between items-center">
                         <div className="flex items-center gap-8">
@@ -253,7 +253,7 @@ export default function Authenticated({
 
             {/* Flash Messages Alert */}
             {flash?.success && (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+                <div className="print:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
                     <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-sm">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                         <span>{flash.success}</span>
@@ -261,7 +261,7 @@ export default function Authenticated({
                 </div>
             )}
             {flash?.error && (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+                <div className="print:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
                     <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-sm">
                         <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" />
                         <span>{flash.error}</span>
@@ -269,7 +269,7 @@ export default function Authenticated({
                 </div>
             )}
             {flash?.info && (
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+                <div className="print:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
                     <div className="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200 text-xs sm:text-sm font-medium flex items-center gap-2.5 shadow-sm">
                         <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                         <span>{flash.info}</span>
@@ -278,7 +278,7 @@ export default function Authenticated({
             )}
 
             {header && (
-                <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 backdrop-blur-sm">
+                <header className="print:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-900/60 backdrop-blur-sm">
                     <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
                         {header}
                     </div>

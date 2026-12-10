@@ -3,6 +3,8 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { PageProps, SiteSetting } from '@/types';
 import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react';
+import jsPDF from 'jspdf';
+import { renderQrPosterCanvas } from '@/lib/qrPosterRenderer';
 import { 
     Printer, 
     Download, 
@@ -10,12 +12,8 @@ import {
     QrCode, 
     Copy, 
     Check, 
-    Building2, 
-    ShieldCheck, 
-    Smartphone, 
-    Sparkles, 
     FileText,
-    ExternalLink
+    Loader2
 } from 'lucide-react';
 
 interface QrPosterProps {
@@ -29,6 +27,7 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
     const [targetType, setTargetType] = useState<'check-in' | 'check-out' | 'welcome'>('check-in');
     const [customUrl, setCustomUrl] = useState<string>(defaultCheckInUrl);
     const [copied, setCopied] = useState<boolean>(false);
+    const [isExporting, setIsExporting] = useState<'png' | 'pdf' | null>(null);
     const qrCanvasRef = useRef<HTMLDivElement | null>(null);
 
     const handleTargetChange = (type: 'check-in' | 'check-out' | 'welcome') => {
@@ -52,18 +51,73 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
         window.print();
     };
 
-    const handleDownloadQrPng = () => {
-        if (!qrCanvasRef.current) return;
-        const canvas = qrCanvasRef.current.querySelector('canvas');
-        if (!canvas) return;
+    const handleDownloadPosterPng = async () => {
+        if (!qrCanvasRef.current || isExporting) return;
+        const qrCanvas = qrCanvasRef.current.querySelector('canvas');
+        if (!qrCanvas) return;
 
-        const pngUrl = canvas.toDataURL('image/png');
-        const downloadLink = document.createElement('a');
-        downloadLink.href = pngUrl;
-        downloadLink.download = `QR-Buku-Tamu-${setting.organization_name.replace(/\s+/g, '-')}.png`;
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
+        setIsExporting('png');
+        try {
+            const posterCanvas = await renderQrPosterCanvas({
+                qrCanvas,
+                targetType,
+                customUrl,
+            });
+            const pngUrl = posterCanvas.toDataURL('image/png');
+            const downloadLink = document.createElement('a');
+            downloadLink.href = pngUrl;
+            downloadLink.download = `Poster-QR-${targetType}-PLN-UPT-Manado.png`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        } finally {
+            setIsExporting(null);
+        }
+    };
+
+    const handleDownloadPosterPdf = async () => {
+        if (!qrCanvasRef.current || isExporting) return;
+        const qrCanvas = qrCanvasRef.current.querySelector('canvas');
+        if (!qrCanvas) return;
+
+        setIsExporting('pdf');
+        try {
+            const posterCanvas = await renderQrPosterCanvas({
+                qrCanvas,
+                targetType,
+                customUrl,
+            });
+            const imgData = posterCanvas.toDataURL('image/png');
+
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4',
+            });
+
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const margin = 10;
+            const maxW = pageW - margin * 2;
+            const maxH = pageH - margin * 2;
+
+            const ratio = posterCanvas.width / posterCanvas.height;
+            let drawW = maxW;
+            let drawH = drawW / ratio;
+
+            if (drawH > maxH) {
+                drawH = maxH;
+                drawW = drawH * ratio;
+            }
+
+            const offsetX = (pageW - drawW) / 2;
+            const offsetY = (pageH - drawH) / 2;
+
+            doc.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH);
+            doc.save(`Poster-QR-${targetType}-PLN-UPT-Manado.pdf`);
+        } finally {
+            setIsExporting(null);
+        }
     };
 
     return (
@@ -87,16 +141,37 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <button
-                            onClick={handleDownloadQrPng}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-all shadow-sm"
+                            type="button"
+                            onClick={handleDownloadPosterPng}
+                            disabled={isExporting !== null}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-all shadow-sm disabled:opacity-50"
                         >
-                            <Download className="w-3.5 h-3.5 text-zinc-500" />
-                            <span>Unduh Gambar QR</span>
+                            {isExporting === 'png' ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-500" />
+                            ) : (
+                                <Download className="w-3.5 h-3.5 text-zinc-500" />
+                            )}
+                            <span>{isExporting === 'png' ? 'Membuat PNG...' : 'Unduh Poster (PNG)'}</span>
                         </button>
 
                         <button
+                            type="button"
+                            onClick={handleDownloadPosterPdf}
+                            disabled={isExporting !== null}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/70 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-all shadow-sm disabled:opacity-50"
+                        >
+                            {isExporting === 'pdf' ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-500" />
+                            ) : (
+                                <FileText className="w-3.5 h-3.5 text-sky-500" />
+                            )}
+                            <span>{isExporting === 'pdf' ? 'Membuat PDF...' : 'Unduh Poster (PDF)'}</span>
+                        </button>
+
+                        <button
+                            type="button"
                             onClick={handlePrint}
                             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-500/20 transition-all hover:scale-[1.02]"
                         >
@@ -109,17 +184,17 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
         >
             <Head title={`Poster QR Code - ${setting.organization_name}`} />
 
-            {/* Hidden canvas for PNG export */}
+            {/* Hidden canvas for poster PNG / PDF export */}
             <div ref={qrCanvasRef} className="hidden">
                 <QRCodeCanvas
                     value={customUrl}
                     size={600}
                     level="H"
-                    includeMargin={true}
+                    includeMargin={false}
                 />
             </div>
 
-            <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6 print:max-w-none print:p-0 print:m-0 print:space-y-0">
                 
                 {/* Control Panel (Hidden during print) */}
                 <div className="print:hidden p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
@@ -218,7 +293,7 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                 <div className="flex justify-center print:block print:w-full print:m-0">
                     <div 
                         id="printable-qr-poster"
-                        className="w-full max-w-xl bg-white text-zinc-900 rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-zinc-900/10 print:border-2 print:border-zinc-800 print:shadow-none print:max-w-none print:w-full print:rounded-none relative overflow-hidden"
+                        className="w-full max-w-xl bg-white text-zinc-900 rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-zinc-900/10 print:border-2 print:border-zinc-200 print:shadow-none print:max-w-[180mm] print:mx-auto print:w-full print:rounded-3xl print:p-8 break-inside-avoid relative overflow-hidden"
                     >
                         {/* Top Decorative Border Banner (PLN Official Colors) */}
                         <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-r from-[#0099D8] via-[#FFD500] to-[#E31B23]" />
