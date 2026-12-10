@@ -114,9 +114,9 @@ export default function Divisions({ auth, divisions }: PageProps<DivisionsProps>
                     {divisions.map((div) => (
                         <div
                             key={div.id}
-                            className={`p-5 rounded-2xl border transition-all duration-200 bg-white dark:bg-zinc-900 ${
+                            className={`p-5 rounded-2xl border pln-card-hover bg-white dark:bg-zinc-900 ${
                                 div.is_active
-                                    ? 'border-zinc-200 dark:border-zinc-800 shadow-sm'
+                                    ? 'border-zinc-200 dark:border-zinc-800 hover:border-brand-400/60 shadow-sm hover:shadow-md'
                                     : 'border-zinc-200/60 dark:border-zinc-800/60 opacity-60 bg-zinc-50 dark:bg-zinc-950'
                             }`}
                         >

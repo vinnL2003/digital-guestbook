@@ -32,6 +32,154 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
+
+    @keyframes pln-fade-up {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 22px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @keyframes pln-scale-in {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+    }
+
+    @keyframes pln-header-down {
+        from {
+            opacity: 0;
+            transform: translate3d(0, -12px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    .animate-pln-fade-up {
+        animation: pln-fade-up 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        will-change: transform, opacity;
+    }
+
+    .animate-pln-scale-in {
+        animation: pln-scale-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+        will-change: transform, opacity;
+    }
+
+    .animate-pln-header-down {
+        animation: pln-header-down 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+        will-change: transform, opacity;
+    }
+
+    .pln-spotlight {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pln-spotlight::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background: radial-gradient(
+            260px circle at var(--mx, 50%) var(--my, 50%),
+            var(--spotlight-color, rgba(56, 189, 248, 0.14)),
+            transparent 72%
+        );
+        z-index: 0;
+    }
+
+    .pln-spotlight > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .pln-card-hover {
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.25s ease,
+            box-shadow 0.3s ease,
+            background-color 0.25s ease;
+    }
+
+    .pln-btn-sheen {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pln-btn-sheen::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 55%;
+        height: 100%;
+        background: linear-gradient(
+            110deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.16) 50%,
+            transparent 100%
+        );
+        transform: skewX(-18deg);
+        pointer-events: none;
+        transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .pln-spotlight:hover::before {
+            opacity: 1;
+        }
+
+        .pln-card-hover:hover {
+            transform: translate3d(0, -2px, 0);
+        }
+
+        .pln-btn-sheen:hover::after {
+            left: 145%;
+        }
+    }
+}
+
+/* Inertia Navigation Progress Bar (PLN Theme) */
+#nprogress .bar {
+    background: linear-gradient(90deg, #0099D8 0%, #38bdf8 60%, #FFD500 100%) !important;
+    height: 3px !important;
+}
+
+#nprogress .peg {
+    box-shadow: 0 0 10px #38bdf8, 0 0 5px #FFD500 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-pln-fade-up,
+    .animate-pln-scale-in,
+    .animate-pln-header-down {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .pln-spotlight::before,
+    .pln-btn-sheen::after {
+        display: none !important;
+    }
+
+    .pln-card-hover {
+        transition: border-color 0.2s ease, background-color 0.2s ease !important;
+        transform: none !important;
+    }
 }
 
 @media print {
@@ -45,5 +193,18 @@
         background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+    }
+
+    .animate-pln-fade-up,
+    .animate-pln-scale-in,
+    .animate-pln-header-down {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .pln-spotlight::before,
+    .pln-btn-sheen::after {
+        display: none !important;
     }
 }

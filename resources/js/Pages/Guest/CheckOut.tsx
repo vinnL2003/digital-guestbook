@@ -3,6 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
+import PageReveal from '@/Components/PageReveal';
 import { 
     ArrowLeft, 
     Search, 
@@ -118,7 +119,7 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
                 </div>
 
                 {/* Header */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                <header className="animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
@@ -142,7 +143,7 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
                     <div className="max-w-xl mx-auto space-y-6">
 
                         {/* Title Card */}
-                        <div className="text-center space-y-2">
+                        <PageReveal delay={80} className="text-center space-y-2">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-400/30 text-xs font-semibold mb-1">
                                 <LogOut className="w-3.5 h-3.5 text-amber-400" />
                                 <span>Pos Keamanan • Check-Out Mandiri Tamu</span>
@@ -161,10 +162,10 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
                                 <span className="font-mono font-bold text-white">{currentTime || '...'}</span>
                                 <span className="text-sky-400/60 hidden sm:inline">• {todayFormatted}</span>
                             </div>
-                        </div>
+                        </PageReveal>
 
                         {/* Search Ticket Input Box */}
-                        <div className="bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/60 rounded-3xl p-4 sm:p-6 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl">
+                        <PageReveal delay={180} className="bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/60 rounded-3xl p-4 sm:p-6 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl">
                             <form onSubmit={handleSearch} className="space-y-3">
                                 <label className="block text-xs font-bold uppercase tracking-wider text-sky-300">
                                     Kode Tiket / ID Kunjungan:
@@ -191,7 +192,7 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
                                     *Kode 6 karakter terdapat pada E-Badge yang Anda dapatkan saat registrasi masuk.
                                 </p>
                             </form>
-                        </div>
+                        </PageReveal>
 
                         {/* Search Error Alert */}
                         {searchError && (
@@ -206,7 +207,7 @@ export default function CheckOut({ setting, visit, queryTicket = '', searchError
 
                         {/* Visit Found Card */}
                         {visit && (
-                            <div className="bg-sky-950/50 border border-sky-800/70 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6">
+                            <div className="animate-pln-scale-in bg-sky-950/50 border border-sky-800/70 rounded-3xl p-6 sm:p-8 backdrop-blur-xl shadow-2xl space-y-6" style={{ animationDelay: '220ms' }}>
                                 
                                 {/* Status Banner */}
                                 <div className="flex items-center justify-between pb-4 border-b border-sky-900/60">

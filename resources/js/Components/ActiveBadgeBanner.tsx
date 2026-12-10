@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Ticket as TicketIcon, Trash2, X } from 'lucide-react';
 import { clearActiveBadge, getActiveBadge, SavedBadge } from '@/lib/activeBadge';
 import { getVisitZone } from '@/lib/zones';
+import { handleSpotlightMove } from '@/lib/spotlight';
 
 interface ActiveBadgeBannerProps {
     className?: string;
@@ -42,7 +43,9 @@ export default function ActiveBadgeBanner({ className = '', onDismiss }: ActiveB
     return (
         <>
             <div
-                className={`relative rounded-2xl border p-3.5 sm:p-4 shadow-lg transition-all ${zone.accentBorderClass} ${className}`}
+                onMouseMove={handleSpotlightMove}
+                style={{ '--spotlight-color': zone.spotlightRgba } as React.CSSProperties}
+                className={`group relative rounded-2xl border p-3.5 sm:p-4 shadow-lg pln-spotlight pln-card-hover ${zone.accentBorderClass} ${className}`}
             >
                 <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -91,10 +94,10 @@ export default function ActiveBadgeBanner({ className = '', onDismiss }: ActiveB
 
                     <Link
                         href={route('guest.ticket', badge.ticket_code)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-zinc-950 hover:bg-sky-50 font-extrabold text-xs shadow-sm transition-all active:scale-95 shrink-0"
+                        className="group/btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-zinc-950 hover:bg-sky-50 font-extrabold text-xs shadow-sm transition-all active:scale-95 shrink-0"
                     >
                         <span>Buka E-Badge</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
                     </Link>
                 </div>
             </div>

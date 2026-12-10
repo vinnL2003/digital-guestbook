@@ -21,6 +21,7 @@ export interface ZoneTheme {
     accentTextClass: string;
     accentBorderClass: string;
     confettiColors: string[];
+    spotlightRgba: string;
     pdfRgb: [number, number, number];
     pdfAccentRgb: [number, number, number];
 }
@@ -49,6 +50,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         accentTextClass: 'text-red-300',
         accentBorderClass: 'border-red-500/40 bg-red-950/40',
         confettiColors: ['#ef4444', '#f43f5e', '#fca5a5', '#ffffff'],
+        spotlightRgba: 'rgba(244, 63, 94, 0.20)',
         pdfRgb: [220, 38, 38],
         pdfAccentRgb: [252, 165, 165],
     },
@@ -75,6 +77,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         accentTextClass: 'text-amber-300',
         accentBorderClass: 'border-amber-500/40 bg-amber-950/40',
         confettiColors: ['#f59e0b', '#fbbf24', '#fde047', '#ffffff'],
+        spotlightRgba: 'rgba(251, 191, 36, 0.20)',
         pdfRgb: [217, 119, 6],
         pdfAccentRgb: [253, 224, 71],
     },
@@ -101,6 +104,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         accentTextClass: 'text-sky-300',
         accentBorderClass: 'border-sky-500/40 bg-sky-950/40',
         confettiColors: ['#0ea5e9', '#38bdf8', '#2563eb', '#ffffff'],
+        spotlightRgba: 'rgba(56, 189, 248, 0.20)',
         pdfRgb: [2, 132, 199],
         pdfAccentRgb: [125, 211, 252],
     },
@@ -127,6 +131,7 @@ export const VISIT_ZONES: Record<VisitZone, ZoneTheme> = {
         accentTextClass: 'text-emerald-300',
         accentBorderClass: 'border-emerald-500/40 bg-emerald-950/40',
         confettiColors: ['#10b981', '#34d399', '#14b8a6', '#ffffff'],
+        spotlightRgba: 'rgba(52, 211, 153, 0.20)',
         pdfRgb: [5, 150, 105],
         pdfAccentRgb: [110, 231, 183],
     },

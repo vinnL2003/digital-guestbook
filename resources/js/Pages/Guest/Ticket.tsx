@@ -27,6 +27,7 @@ import {
     LogOut
 } from 'lucide-react';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
+import PageReveal from '@/Components/PageReveal';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ShineBorder } from '@/components/ui/shine-border-02';
@@ -63,7 +64,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
             } catch (e) {
                 // ignore if blocked
             }
-        }, 180);
+        }, 350);
 
         return () => window.clearTimeout(timer);
     }, [visit.visit_zone]);
@@ -235,7 +236,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                 </div>
 
                 {/* Header (hidden during print) */}
-                <header className="print:hidden relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                <header className="print:hidden animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
@@ -259,7 +260,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                     <div className="max-w-md w-full space-y-6">
 
                         {/* Action Bar (hidden during print) */}
-                        <div className="print:hidden flex flex-wrap items-center justify-end gap-2">
+                        <PageReveal delay={80} className="print:hidden flex flex-wrap items-center justify-end gap-2">
                             <Button
                                 variant="outline"
                                 onClick={handlePrint}
@@ -275,12 +276,12 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                 <Download className="w-4 h-4" />
                                 <span>Unduh PDF</span>
                             </Button>
-                        </div>
+                        </PageReveal>
 
                         {/* ======================================================== */}
                         {/* 21ST.DEV INTEGRATION: SHINEBORDER LASER SCAN VISITOR BADGE */}
                         {/* ======================================================== */}
-                        <div ref={ticketRef} className="w-full">
+                        <div ref={ticketRef} className="w-full animate-pln-scale-in" style={{ animationDelay: '180ms' }}>
                             <ShineBorder
                                 borderWidth={2}
                                 duration={3.5}

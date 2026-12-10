@@ -14,6 +14,7 @@ import { GlassFold } from '@/components/ui/glass-fold';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
 import FindBadgeModal from '@/Components/FindBadgeModal';
+import PageReveal from '@/Components/PageReveal';
 import { getActiveBadge } from '@/lib/activeBadge';
 
 interface WelcomeProps {
@@ -87,7 +88,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                 </div>
 
                 {/* Top Navigation Bar */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-12 py-3 sm:py-3.5">
+                <header className="animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-12 py-3 sm:py-3.5">
                     <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         {/* Dual Logo (PLN & UPT Manado) with Organization Name */}
                         <PlnBrandHeader
@@ -135,55 +136,59 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                     <div className="max-w-2xl w-full text-center space-y-8 my-auto">
                         
                         {/* PLN Badge Callout */}
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold backdrop-blur-sm shadow-sm">
-                            <Zap className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                            <span>PT PLN (Persero) • Unit Pelaksana Transmisi Manado</span>
-                        </div>
+                        <PageReveal delay={80}>
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold backdrop-blur-sm shadow-sm">
+                                <Zap className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                                <span>PT PLN (Persero) • Unit Pelaksana Transmisi Manado</span>
+                            </div>
+                        </PageReveal>
 
                         {/* Title & Subtitle */}
-                        <div className="space-y-4">
+                        <PageReveal delay={180} className="space-y-4">
                             <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
                                 {setting.welcome_title || 'Buku Tamu Digital PT PLN (Persero) UPT Manado'}
                             </h2>
                             <p className="text-base sm:text-lg text-sky-100/80 max-w-lg mx-auto leading-relaxed font-normal">
                                 {setting.welcome_subtitle || 'Selamat datang di Kantor PT PLN (Persero) Unit Pelaksana Transmisi Manado. Silakan lakukan pencatatan kehadiran kunjungan Anda dengan menekan tombol di bawah ini.'}
                             </p>
-                        </div>
+                        </PageReveal>
 
                         {/* Active Saved E-Badge Banner (jika tamu sudah registrasi dari perangkat ini) */}
-                        <ActiveBadgeBanner
-                            className="text-left"
-                            onDismiss={() => setHasActiveBadge(false)}
-                        />
+                        <PageReveal delay={280}>
+                            <ActiveBadgeBanner
+                                className="text-left"
+                                onDismiss={() => setHasActiveBadge(false)}
+                            />
+                        </PageReveal>
 
                         {/* Prominent PLN Check-In CTA Button */}
-                        <div className="pt-2 flex flex-col items-center justify-center gap-3">
+                        <PageReveal delay={360} className="pt-2 flex flex-col items-center justify-center gap-3">
                             <Link
                                 href={route('guest.check-in')}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-3.5 px-10 py-5 rounded-2xl bg-gradient-to-r from-sky-600 via-brand-500 to-sky-600 hover:from-sky-500 hover:to-cyan-400 text-white font-extrabold text-lg sm:text-xl shadow-2xl shadow-sky-500/30 ring-4 ring-sky-400/20 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
+                                className="group w-full sm:w-auto inline-flex items-center justify-center gap-3.5 px-10 py-5 rounded-2xl bg-gradient-to-r from-sky-600 via-brand-500 to-sky-600 hover:from-sky-500 hover:to-cyan-400 text-white font-extrabold text-lg sm:text-xl shadow-2xl shadow-sky-500/30 ring-4 ring-sky-400/20 pln-btn-sheen pln-card-hover active:scale-[0.98]"
                             >
-                                <PenTool className="w-6 h-6 text-amber-300" />
+                                <PenTool className="w-6 h-6 text-amber-300 transition-transform duration-300 group-hover:-rotate-6" />
                                 <span>Isi Buku Tamu (Check-In)</span>
-                                <ArrowRight className="w-6 h-6 text-white/80" />
+                                <ArrowRight className="w-6 h-6 text-white/80 transition-transform duration-300 group-hover:translate-x-1" />
                             </Link>
 
                             {!hasActiveBadge && (
                                 <button
                                     type="button"
                                     onClick={() => setIsFindBadgeOpen(true)}
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold transition-all active:scale-95"
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 hover:border-sky-500/70 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold pln-card-hover active:scale-95"
                                 >
                                     <TicketIcon className="w-4 h-4 text-brand-400" />
                                     <span>Sudah Registrasi? Buka E-Badge Saya</span>
                                 </button>
                             )}
-                        </div>
+                        </PageReveal>
 
                         {/* Security & Integrity Note */}
-                        <div className="flex items-center justify-center gap-2 text-xs text-sky-300/70 pt-2">
+                        <PageReveal delay={460} className="flex items-center justify-center gap-2 text-xs text-sky-300/70 pt-2">
                             <ShieldCheck className="w-4 h-4 text-emerald-400" />
                             <span>Pencatatan Tamu Resmi & Terverifikasi Tanda Tangan Digital</span>
-                        </div>
+                        </PageReveal>
 
                     </div>
                 </main>

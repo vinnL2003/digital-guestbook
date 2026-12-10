@@ -21,8 +21,10 @@ export default function Authenticated({
     header,
     children,
 }: PropsWithChildren<{ header?: ReactNode }>) {
-    const { auth, flash } = usePage<PageProps>().props;
+    const { url, props } = usePage<PageProps>();
+    const { auth, flash } = props;
     const user = auth.user;
+    const pageKey = url.split('?')[0];
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -285,7 +287,11 @@ export default function Authenticated({
                 </header>
             )}
 
-            <main>{children}</main>
+            <main>
+                <div key={pageKey} className="animate-pln-fade-up">
+                    {children}
+                </div>
+            </main>
         </div>
     );
 }

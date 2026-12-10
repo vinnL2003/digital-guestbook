@@ -43,7 +43,10 @@ class GuestController extends Controller
     public function checkInForm(): Response
     {
         $setting = SiteSetting::current();
-        $divisions = Division::active()->orderBy('division_name')->get();
+        $divisions = Division::active()
+            ->orderByRaw("CASE WHEN LOWER(division_name) LIKE '%lainnya%' THEN 1 ELSE 0 END")
+            ->orderBy('division_name')
+            ->get();
 
         return Inertia::render('Guest/CheckIn', [
             'setting' => $setting,

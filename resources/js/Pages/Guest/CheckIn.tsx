@@ -31,7 +31,9 @@ import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import SecurityInductionModal, { InductionZoneKey } from '@/Components/SecurityInductionModal';
 import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
 import FindBadgeModal from '@/Components/FindBadgeModal';
+import PageReveal from '@/Components/PageReveal';
 import { getActiveBadge } from '@/lib/activeBadge';
+import { handleSpotlightMove } from '@/lib/spotlight';
 
 interface CheckInProps {
     setting: SiteSetting;
@@ -59,7 +61,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         visitor_name: '',
         institution: '',
         phone_number: '',
-        division_id: divisions.length > 0 ? divisions[0].id.toString() : '',
+        division_id: '',
         destination_person: '',
         visit_zone: '',
         visitor_count: 1,
@@ -186,6 +188,14 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
         e.preventDefault();
         setClientError(null);
 
+        // Validate division selection
+        if (!data.division_id) {
+            setClientError('Mohon pilih divisi atau pejabat yang dituju terlebih dahulu!');
+            const el = document.getElementById('division-select');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
         // Validate destination person if 'Lainnya' division is selected
         if (isCustomPerson && !data.destination_person.trim()) {
             setClientError('Mohon sebutkan nama orang atau pegawai yang ingin Anda temui!');
@@ -264,7 +274,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                 </div>
 
                 {/* Header */}
-                <header className="relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                <header className="animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
                             href={route('guest.welcome')}
@@ -288,7 +298,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                     <div className="max-w-2xl mx-auto">
 
                         {/* Title Card */}
-                        <div className="mb-6 text-center sm:text-left">
+                        <PageReveal delay={80} className="mb-6 text-center sm:text-left">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 text-sky-300 border border-sky-400/30 text-xs font-semibold mb-2">
                                 <Zap className="w-3.5 h-3.5 text-amber-400" />
                                 <span>PT PLN (Persero) UPT Manado • Registrasi Kunjungan</span>
@@ -320,13 +330,15 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                     </button>
                                 )}
                             </div>
-                        </div>
+                        </PageReveal>
 
                         {/* Active Saved E-Badge Banner */}
-                        <ActiveBadgeBanner
-                            className="mb-5"
-                            onDismiss={() => setHasActiveBadge(false)}
-                        />
+                        <PageReveal delay={180}>
+                            <ActiveBadgeBanner
+                                className="mb-5"
+                                onDismiss={() => setHasActiveBadge(false)}
+                            />
+                        </PageReveal>
 
                         {/* Validation Alert */}
                         {clientError && (
@@ -340,7 +352,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                         )}
 
                         {/* Form Card */}
-                        <form onSubmit={handleSubmit} className="bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/50 rounded-3xl p-4 sm:p-8 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl space-y-7">
+                        <form onSubmit={handleSubmit} className="animate-pln-fade-up bg-[#091c30]/90 sm:bg-sky-950/40 border border-sky-900/50 rounded-3xl p-4 sm:p-8 backdrop-blur-md sm:backdrop-blur-xl shadow-2xl space-y-7" style={{ animationDelay: '260ms' }}>
 
                             {/* ========================================= */}
                             {/* SECTION 1: INSTANSI & TUJUAN KUNJUNGAN    */}
@@ -407,11 +419,20 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         </label>
                                         <div className="relative min-w-0">
                                             <select
+                                                id="division-select"
                                                 required
                                                 value={data.division_id}
-                                                onChange={(e) => setData('division_id', e.target.value)}
-                                                className="w-full max-w-full truncate px-4 py-3 min-h-[48px] rounded-xl bg-zinc-950/60 border border-zinc-700/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 text-white text-base sm:text-sm transition-all"
+                                                onChange={(e) => {
+                                                    setData('division_id', e.target.value);
+                                                    setClientError(null);
+                                                }}
+                                                className={`w-full max-w-full truncate px-4 py-3 min-h-[48px] rounded-xl bg-zinc-950/60 border border-zinc-700/80 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 text-base sm:text-sm transition-all ${
+                                                    data.division_id ? 'text-white' : 'text-zinc-500'
+                                                }`}
                                             >
+                                                <option value="" disabled className="bg-zinc-900 text-zinc-400">
+                                                    Pilih Divisi Tujuan
+                                                </option>
                                                 {divisions.map((div) => (
                                                     <option key={div.id} value={div.id} className="bg-zinc-900 text-white">
                                                         {div.division_name} {div.room_location ? `(${div.room_location})` : ''}
@@ -509,16 +530,18 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                                 <button
                                                     key={zone.key}
                                                     type="button"
+                                                    onMouseMove={handleSpotlightMove}
                                                     onClick={() => {
                                                         setData('visit_zone', zone.key);
                                                         setClientError(null);
                                                     }}
-                                                    className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-2 ${isSelected ? zone.selectorActiveClass : zone.selectorInactiveClass
+                                                    style={{ '--spotlight-color': zone.spotlightRgba } as React.CSSProperties}
+                                                    className={`group p-3.5 rounded-2xl border text-left pln-spotlight pln-card-hover active:scale-[0.98] cursor-pointer flex flex-col justify-between gap-2 ${isSelected ? zone.selectorActiveClass : zone.selectorInactiveClass
                                                         }`}
                                                 >
                                                     <div className="flex items-start justify-between gap-2">
                                                         <div className="flex items-center gap-2.5">
-                                                            <span className={`w-3.5 h-3.5 rounded-full flex-shrink-0 ${zone.dotClass}`} />
+                                                            <span className={`w-3.5 h-3.5 rounded-full flex-shrink-0 transition-transform duration-300 group-hover:scale-125 ${zone.dotClass}`} />
                                                             <div>
                                                                 <span className="text-xs font-bold text-white block leading-tight">
                                                                     {zone.label}
@@ -535,7 +558,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                                                 Dipilih
                                                             </span>
                                                         ) : (
-                                                            <span className="w-4 h-4 rounded-full border border-zinc-600/80 flex-shrink-0 mt-0.5" />
+                                                            <span className="w-4 h-4 rounded-full border border-zinc-600/80 group-hover:border-white/60 transition-colors flex-shrink-0 mt-0.5" />
                                                         )}
                                                     </div>
 
@@ -733,8 +756,10 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         {/* Zona Merah */}
                                         <button
                                             type="button"
+                                            onMouseMove={handleSpotlightMove}
                                             onClick={() => handleOpenZoneModal('merah')}
-                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-red-950/60 via-red-950/40 to-slate-950/70 border border-red-700/60 hover:border-red-500 hover:scale-[1.01] active:scale-[0.99] transition-all text-left group shadow-md cursor-pointer flex flex-col justify-between"
+                                            style={{ '--spotlight-color': 'rgba(244, 63, 94, 0.18)' } as React.CSSProperties}
+                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-red-950/60 via-red-950/40 to-slate-950/70 border border-red-700/60 hover:border-red-500 pln-spotlight pln-card-hover active:scale-[0.99] text-left group shadow-md cursor-pointer flex flex-col justify-between"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <div className="w-3.5 h-3.5 rounded-full bg-red-500 mt-1 flex-shrink-0 shadow-[0_0_10px_rgba(239,68,68,0.9)] group-hover:scale-110 transition-transform" />
@@ -763,8 +788,10 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         {/* Zona Kuning */}
                                         <button
                                             type="button"
+                                            onMouseMove={handleSpotlightMove}
                                             onClick={() => handleOpenZoneModal('kuning')}
-                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-950/60 via-amber-950/40 to-slate-950/70 border border-amber-700/60 hover:border-amber-500 hover:scale-[1.01] active:scale-[0.99] transition-all text-left group shadow-md cursor-pointer flex flex-col justify-between"
+                                            style={{ '--spotlight-color': 'rgba(251, 191, 36, 0.18)' } as React.CSSProperties}
+                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-950/60 via-amber-950/40 to-slate-950/70 border border-amber-700/60 hover:border-amber-500 pln-spotlight pln-card-hover active:scale-[0.99] text-left group shadow-md cursor-pointer flex flex-col justify-between"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <div className="w-3.5 h-3.5 rounded-full bg-amber-400 mt-1 flex-shrink-0 shadow-[0_0_10px_rgba(251,191,36,0.9)] group-hover:scale-110 transition-transform" />
@@ -793,8 +820,10 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         {/* Zona Biru */}
                                         <button
                                             type="button"
+                                            onMouseMove={handleSpotlightMove}
                                             onClick={() => handleOpenZoneModal('biru')}
-                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-sky-950/60 via-sky-950/40 to-slate-950/70 border border-sky-700/60 hover:border-sky-400 hover:scale-[1.01] active:scale-[0.99] transition-all text-left group shadow-md cursor-pointer flex flex-col justify-between"
+                                            style={{ '--spotlight-color': 'rgba(56, 189, 248, 0.18)' } as React.CSSProperties}
+                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-sky-950/60 via-sky-950/40 to-slate-950/70 border border-sky-700/60 hover:border-sky-400 pln-spotlight pln-card-hover active:scale-[0.99] text-left group shadow-md cursor-pointer flex flex-col justify-between"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <div className="w-3.5 h-3.5 rounded-full bg-sky-400 mt-1 flex-shrink-0 shadow-[0_0_10px_rgba(56,189,248,0.9)] group-hover:scale-110 transition-transform" />
@@ -823,8 +852,10 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                         {/* Zona Hijau */}
                                         <button
                                             type="button"
+                                            onMouseMove={handleSpotlightMove}
                                             onClick={() => handleOpenZoneModal('hijau')}
-                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-emerald-950/40 to-slate-950/70 border border-emerald-700/60 hover:border-emerald-400 hover:scale-[1.01] active:scale-[0.99] transition-all text-left group shadow-md cursor-pointer flex flex-col justify-between"
+                                            style={{ '--spotlight-color': 'rgba(52, 211, 153, 0.18)' } as React.CSSProperties}
+                                            className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-950/60 via-emerald-950/40 to-slate-950/70 border border-emerald-700/60 hover:border-emerald-400 pln-spotlight pln-card-hover active:scale-[0.99] text-left group shadow-md cursor-pointer flex flex-col justify-between"
                                         >
                                             <div className="flex items-start gap-3">
                                                 <div className="w-3.5 h-3.5 rounded-full bg-emerald-400 mt-1 flex-shrink-0 shadow-[0_0_10px_rgba(52,211,153,0.9)] group-hover:scale-110 transition-transform" />
@@ -874,9 +905,9 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-500 to-brand-600 hover:from-brand-500 hover:to-brand-400 text-white font-bold text-base shadow-xl shadow-brand-500/20 ring-2 ring-brand-400/30 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50"
+                                    className="group w-full min-h-[52px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 via-brand-500 to-brand-600 hover:from-brand-500 hover:to-brand-400 text-white font-bold text-base shadow-xl shadow-brand-500/20 ring-2 ring-brand-400/30 pln-btn-sheen pln-card-hover active:scale-[0.99] disabled:opacity-50"
                                 >
-                                    <Send className="w-5 h-5" />
+                                    <Send className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                     <span>
                                         {processing
                                             ? 'Menyimpan & Menerbitkan E-Badge...'

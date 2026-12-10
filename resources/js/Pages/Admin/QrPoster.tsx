@@ -213,10 +213,10 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('check-in')}
-                                    className={`p-3 rounded-xl border text-left transition-all ${
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
                                         targetType === 'check-in'
                                             ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold ring-2 ring-brand-500/20'
-                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium'
+                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-brand-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
                                     }`}
                                 >
                                     <span className="text-xs block font-bold">1. Form Masuk (Check-In)</span>
@@ -228,10 +228,10 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('check-out')}
-                                    className={`p-3 rounded-xl border text-left transition-all ${
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
                                         targetType === 'check-out'
                                             ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-bold ring-2 ring-amber-500/20'
-                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium'
+                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-amber-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
                                     }`}
                                 >
                                     <span className="text-xs block font-bold">2. Pos Keluar (Check-Out)</span>
@@ -243,10 +243,10 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('welcome')}
-                                    className={`p-3 rounded-xl border text-left transition-all ${
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
                                         targetType === 'welcome'
                                             ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold ring-2 ring-brand-500/20'
-                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium'
+                                            : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-brand-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
                                     }`}
                                 >
                                     <span className="text-xs block font-bold">3. Layar Registrasi Lobi</span>

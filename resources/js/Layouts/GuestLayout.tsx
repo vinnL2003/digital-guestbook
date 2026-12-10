@@ -1,4 +1,5 @@
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
+import PageReveal from '@/Components/PageReveal';
 import { Link } from '@inertiajs/react';
 import { PropsWithChildren } from 'react';
 
@@ -22,7 +23,7 @@ export default function Guest({ children }: PropsWithChildren) {
             </div>
 
             <div className="relative z-10 w-full max-w-md">
-                <div className="mb-6 text-center">
+                <PageReveal delay={60} className="mb-6 text-center">
                     <Link href="/" className="inline-block hover:scale-[1.02] transition-transform">
                         <PlnBrandHeader
                             size="lg"
@@ -32,15 +33,17 @@ export default function Guest({ children }: PropsWithChildren) {
                             direction="col"
                         />
                     </Link>
-                </div>
+                </PageReveal>
 
-                <div className="w-full bg-[#07192d]/80 border border-sky-500/30 p-6 sm:p-8 shadow-2xl shadow-sky-950/70 rounded-3xl backdrop-blur-xl text-zinc-100">
+                <PageReveal variant="scale-in" delay={180} className="w-full bg-[#07192d]/80 border border-sky-500/30 p-6 sm:p-8 shadow-2xl shadow-sky-950/70 rounded-3xl backdrop-blur-xl text-zinc-100">
                     {children}
-                </div>
+                </PageReveal>
 
-                <p className="mt-6 text-center text-xs text-sky-400/60">
-                    © {new Date().getFullYear()} PT PLN (Persero) UPT Manado • Portal Internal
-                </p>
+                <PageReveal delay={300}>
+                    <p className="mt-6 text-center text-xs text-sky-400/60">
+                        © {new Date().getFullYear()} PT PLN (Persero) UPT Manado • Portal Internal
+                    </p>
+                </PageReveal>
             </div>
         </div>
     );
