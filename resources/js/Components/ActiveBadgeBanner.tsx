@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from '@inertiajs/react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Ticket as TicketIcon, Trash2, X } from 'lucide-react';
 import { clearActiveBadge, getActiveBadge, SavedBadge } from '@/lib/activeBadge';
@@ -98,10 +99,10 @@ export default function ActiveBadgeBanner({ className = '', onDismiss }: ActiveB
                 </div>
             </div>
 
-            {/* Confirmation Modal to prevent accidental dismissal */}
-            {isConfirmOpen && (
+            {/* Confirmation Modal rendered in body portal so parent spacing/stacking never clips it */}
+            {isConfirmOpen && typeof document !== 'undefined' && createPortal(
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+                    className="fixed inset-0 z-[100] m-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
                     onClick={() => setIsConfirmOpen(false)}
                 >
                     <div
@@ -144,7 +145,8 @@ export default function ActiveBadgeBanner({ className = '', onDismiss }: ActiveB
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </>
     );

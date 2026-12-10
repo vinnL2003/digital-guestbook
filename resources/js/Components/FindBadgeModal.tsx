@@ -1,4 +1,5 @@
 import React, { FormEventHandler, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useForm } from '@inertiajs/react';
 import { AlertCircle, Loader2, Search, Ticket as TicketIcon, X } from 'lucide-react';
 
@@ -21,7 +22,7 @@ export default function FindBadgeModal({ isOpen, onClose }: FindBadgeModalProps)
         };
     }, [isOpen]);
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === 'undefined') return null;
 
     const handleClose = () => {
         clearErrors();
@@ -36,9 +37,9 @@ export default function FindBadgeModal({ isOpen, onClose }: FindBadgeModalProps)
         });
     };
 
-    return (
+    return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+            className="fixed inset-0 z-[100] m-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
             onClick={handleClose}
         >
             <div
@@ -140,6 +141,7 @@ export default function FindBadgeModal({ isOpen, onClose }: FindBadgeModalProps)
                     </div>
                 </form>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
