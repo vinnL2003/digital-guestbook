@@ -24,10 +24,13 @@ import {
     PenTool,
     Zap,
     Eye,
-    X
+    X,
+    Ticket as TicketIcon
 } from 'lucide-react';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import SecurityInductionModal, { InductionZoneKey } from '@/Components/SecurityInductionModal';
+import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
+import FindBadgeModal from '@/Components/FindBadgeModal';
 
 interface CheckInProps {
     setting: SiteSetting;
@@ -74,6 +77,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
     const [inductionAgreed, setInductionAgreed] = useState<boolean>(false);
     const [isInductionModalOpen, setIsInductionModalOpen] = useState<boolean>(false);
     const [selectedZoneForModal, setSelectedZoneForModal] = useState<InductionZoneKey>('merah');
+    const [isFindBadgeOpen, setIsFindBadgeOpen] = useState<boolean>(false);
 
     const handleOpenZoneModal = (zoneKey: InductionZoneKey) => {
         setSelectedZoneForModal(zoneKey);
@@ -290,14 +294,28 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                 Waktu masuk otomatis tercatat sesuai jam saat ini. Lengkapi identitas dan tanda tangan masing-masing orang.
                             </p>
 
-                            {/* Realtime Timestamp Badge */}
-                            <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sky-950/70 border border-sky-800/60 text-xs font-medium text-sky-200">
-                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                                <span className="text-sky-300/80">Waktu Masuk Real-Time:</span>
-                                <span className="font-mono font-bold text-white">{currentTime || '...'}</span>
-                                <span className="text-sky-400/60 hidden sm:inline">• {todayFormatted}</span>
+                            {/* Realtime Timestamp Badge & Find Existing Badge Trigger */}
+                            <div className="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-sky-950/70 border border-sky-800/60 text-xs font-medium text-sky-200">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                    <span className="text-sky-300/80">Waktu Masuk Real-Time:</span>
+                                    <span className="font-mono font-bold text-white">{currentTime || '...'}</span>
+                                    <span className="text-sky-400/60 hidden sm:inline">• {todayFormatted}</span>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFindBadgeOpen(true)}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-900/50 hover:bg-sky-800/70 border border-sky-700/60 text-xs font-semibold text-sky-200 hover:text-white transition-all active:scale-95"
+                                >
+                                    <TicketIcon className="w-3.5 h-3.5 text-brand-400" />
+                                    <span>Sudah daftar? Buka E-Badge Saya</span>
+                                </button>
                             </div>
                         </div>
+
+                        {/* Active Saved E-Badge Banner */}
+                        <ActiveBadgeBanner className="mb-5" />
 
                         {/* Validation Alert */}
                         {clientError && (
@@ -875,6 +893,11 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                 initialZone={selectedZoneForModal}
                 settingTitle={setting.security_induction_title}
                 rawContent={setting.security_induction_content}
+            />
+
+            <FindBadgeModal
+                isOpen={isFindBadgeOpen}
+                onClose={() => setIsFindBadgeOpen(false)}
             />
         </>
     );

@@ -214,4 +214,65 @@ class GuestController extends Controller
         return redirect()->route('guest.ticket', $visit->ticket_code)
             ->with('success', 'Check-out berhasil! Kunjungan Anda di PT PLN (Persero) UPT Manado telah resmi selesai.');
     }
+
+    /**
+     * Cari E-Badge Tamu menggunakan Kode Tiket atau Nomor HP/WhatsApp
+     */
+    public function findBadge(Request $request)
+    {
+        $validated = $request->validate([
+            'query' => ['required', 'string', 'min:3', 'max:50'],
+        ], [
+            'query.required' => 'Masukkan Nomor WhatsApp/HP atau Kode Tiket Anda.',
+            'query.min' => 'Masukkan minimal 3 karakter untuk mencari E-Badge.',
+        ]);
+
+        $rawQuery = trim($validated['query']);
+        $cleanCode = ltrim(strtoupper($rawQuery), '#');
+
+        // 1. Prioritaskan pencarian langsung dengan Kode Tiket
+        $visit = Visit::where('ticket_code', $cleanCode)->first();
+
+        // 2. Jika tidak ketemu, cari berdasarkan Nomor WhatsApp/HP (7 hari terakhir, prioritaskan yang sedang checked_in)
+        if (!$visit) {
+            $canonicalInput = $this->canonicalizePhone($rawQuery);
+
+            if (strlen($canonicalInput) >= 6) {
+                $recentVisits = Visit::where('check_in_time', '>=', Carbon::now()->subDays(7))
+                    ->orderByRaw("CASE WHEN status = 'checked_in' THEN 0 ELSE 1 END")
+                    ->orderBy('check_in_time', 'desc')
+                    ->get(['id', 'ticket_code', 'phone_number', 'status', 'check_in_time']);
+
+                $visit = $recentVisits->first(function (Visit $candidate) use ($canonicalInput) {
+                    return $this->canonicalizePhone($candidate->phone_number) === $canonicalInput;
+                });
+            }
+        }
+
+        if (!$visit) {
+            return back()->withErrors([
+                'query' => 'E-Badge tidak ditemukan. Pastikan Nomor WhatsApp/HP atau Kode Tiket sesuai dengan data pendaftaran Anda.',
+            ]);
+        }
+
+        return redirect()->route('guest.ticket', $visit->ticket_code);
+    }
+
+    /**
+     * Kanonikalisasi format nomor telepon Indonesia (08..., +628..., 628...) agar konsisten saat dicocokkan.
+     */
+    private function canonicalizePhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $phone);
+
+        if (str_starts_with($digits, '62')) {
+            return substr($digits, 2);
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return substr($digits, 1);
+        }
+
+        return $digits;
+    }
 }

@@ -20,6 +20,7 @@ Route::post('/check-in', [GuestController::class, 'storeCheckIn'])->name('guest.
 Route::get('/check-out', [GuestController::class, 'checkOutForm'])->name('guest.check-out');
 Route::post('/check-out', [GuestController::class, 'processCheckOut'])->name('guest.check-out.process');
 Route::get('/ticket/{ticket_code}', [GuestController::class, 'showTicket'])->name('guest.ticket');
+Route::post('/find-badge', [GuestController::class, 'findBadge'])->name('guest.find-badge');
 
 // Dasbor Operator & Admin (Dilindungi Autentikasi)
 Route::middleware(['auth', 'verified'])->group(function () {

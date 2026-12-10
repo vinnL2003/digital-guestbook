@@ -7,10 +7,13 @@ import {
     LogIn, 
     LayoutDashboard,
     Zap,
-    ShieldCheck
+    ShieldCheck,
+    Ticket as TicketIcon
 } from 'lucide-react';
 import { GlassFold } from '@/components/ui/glass-fold';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
+import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
+import FindBadgeModal from '@/Components/FindBadgeModal';
 
 interface WelcomeProps {
     setting: SiteSetting;
@@ -19,6 +22,7 @@ interface WelcomeProps {
 export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
     const [currentTime, setCurrentTime] = useState<string>('');
     const [currentDate, setCurrentDate] = useState<string>('');
+    const [isFindBadgeOpen, setIsFindBadgeOpen] = useState<boolean>(false);
 
     useEffect(() => {
         const updateClock = () => {
@@ -140,8 +144,11 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                             </p>
                         </div>
 
+                        {/* Active Saved E-Badge Banner (jika tamu sudah registrasi dari perangkat ini) */}
+                        <ActiveBadgeBanner className="text-left" />
+
                         {/* Prominent PLN Check-In CTA Button */}
-                        <div className="pt-2 flex flex-col items-center justify-center">
+                        <div className="pt-2 flex flex-col items-center justify-center gap-3">
                             <Link
                                 href={route('guest.check-in')}
                                 className="w-full sm:w-auto inline-flex items-center justify-center gap-3.5 px-10 py-5 rounded-2xl bg-gradient-to-r from-sky-600 via-brand-500 to-sky-600 hover:from-sky-500 hover:to-cyan-400 text-white font-extrabold text-lg sm:text-xl shadow-2xl shadow-sky-500/30 ring-4 ring-sky-400/20 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
@@ -150,6 +157,15 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                                 <span>Isi Buku Tamu (Check-In)</span>
                                 <ArrowRight className="w-6 h-6 text-white/80" />
                             </Link>
+
+                            <button
+                                type="button"
+                                onClick={() => setIsFindBadgeOpen(true)}
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold transition-all active:scale-95"
+                            >
+                                <TicketIcon className="w-4 h-4 text-brand-400" />
+                                <span>Sudah Registrasi? Buka E-Badge Saya</span>
+                            </button>
                         </div>
 
                         {/* Security & Integrity Note */}
@@ -168,6 +184,11 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                     </p>
                 </footer>
             </div>
+
+            <FindBadgeModal
+                isOpen={isFindBadgeOpen}
+                onClose={() => setIsFindBadgeOpen(false)}
+            />
         </>
     );
 }

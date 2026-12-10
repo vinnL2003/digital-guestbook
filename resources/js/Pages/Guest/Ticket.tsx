@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
+import { saveActiveBadge } from '@/lib/activeBadge';
 import confetti from 'canvas-confetti';
 import {
     CheckCircle2,
@@ -41,6 +42,11 @@ interface TicketProps {
 export default function Ticket({ visit, setting }: TicketProps) {
     const ticketRef = useRef<HTMLDivElement | null>(null);
     const zoneTheme = getVisitZone(visit.visit_zone);
+
+    // Simpan otomatis E-Badge ke perangkat tamu agar tidak hilang saat browser tertutup
+    useEffect(() => {
+        saveActiveBadge(visit);
+    }, [visit.ticket_code, visit.status, visit.visit_zone]);
 
     // Fire confetti slightly after initial paint so badge animation stays silky smooth
     useEffect(() => {

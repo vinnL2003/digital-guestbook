@@ -396,4 +396,69 @@ class GuestBookTest extends TestCase
         $visit = Visit::where('visitor_name', 'Rizky Pratama')->first();
         $response->assertRedirect(route('guest.ticket', $visit->ticket_code));
     }
+
+    public function test_guest_can_find_badge_by_ticket_code(): void
+    {
+        $division = Division::create([
+            'division_name' => 'Bagian Umum',
+            'is_active' => true,
+        ]);
+
+        $visit = Visit::create([
+            'ticket_code' => 'VST-112233',
+            'visitor_name' => 'Dewi Lestari',
+            'institution' => 'PT Mitra PLN',
+            'phone_number' => '081234567890',
+            'division_id' => $division->id,
+            'visit_zone' => 'biru',
+            'visitor_count' => 1,
+            'purpose' => 'Koordinasi dokumen',
+            'signature_base64' => 'data:image/png;base64,test',
+            'status' => 'checked_in',
+            'check_in_time' => now(),
+        ]);
+
+        $response = $this->post(route('guest.find-badge'), [
+            'query' => '#vst-112233',
+        ]);
+
+        $response->assertRedirect(route('guest.ticket', $visit->ticket_code));
+    }
+
+    public function test_guest_can_find_badge_by_phone_number(): void
+    {
+        $division = Division::create([
+            'division_name' => 'Bagian K3L',
+            'is_active' => true,
+        ]);
+
+        $visit = Visit::create([
+            'ticket_code' => 'VST-445566',
+            'visitor_name' => 'Hendra Wijaya',
+            'institution' => 'CV Karya Mandiri',
+            'phone_number' => '0813-4567-8901',
+            'division_id' => $division->id,
+            'visit_zone' => 'kuning',
+            'visitor_count' => 1,
+            'purpose' => 'Inspeksi alat',
+            'signature_base64' => 'data:image/png;base64,test',
+            'status' => 'checked_in',
+            'check_in_time' => now(),
+        ]);
+
+        $response = $this->post(route('guest.find-badge'), [
+            'query' => '+62 81345678901',
+        ]);
+
+        $response->assertRedirect(route('guest.ticket', $visit->ticket_code));
+    }
+
+    public function test_find_badge_returns_error_when_not_found(): void
+    {
+        $response = $this->post(route('guest.find-badge'), [
+            'query' => '089999999999',
+        ]);
+
+        $response->assertSessionHasErrors('query');
+    }
 }
