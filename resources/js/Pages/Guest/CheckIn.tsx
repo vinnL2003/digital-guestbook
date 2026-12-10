@@ -31,6 +31,7 @@ import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import SecurityInductionModal, { InductionZoneKey } from '@/Components/SecurityInductionModal';
 import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
 import FindBadgeModal from '@/Components/FindBadgeModal';
+import { getActiveBadge } from '@/lib/activeBadge';
 
 interface CheckInProps {
     setting: SiteSetting;
@@ -78,6 +79,11 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
     const [isInductionModalOpen, setIsInductionModalOpen] = useState<boolean>(false);
     const [selectedZoneForModal, setSelectedZoneForModal] = useState<InductionZoneKey>('merah');
     const [isFindBadgeOpen, setIsFindBadgeOpen] = useState<boolean>(false);
+    const [hasActiveBadge, setHasActiveBadge] = useState<boolean>(false);
+
+    useEffect(() => {
+        setHasActiveBadge(!!getActiveBadge());
+    }, []);
 
     const handleOpenZoneModal = (zoneKey: InductionZoneKey) => {
         setSelectedZoneForModal(zoneKey);
@@ -303,19 +309,24 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                     <span className="text-sky-400/60 hidden sm:inline">• {todayFormatted}</span>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => setIsFindBadgeOpen(true)}
-                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-900/50 hover:bg-sky-800/70 border border-sky-700/60 text-xs font-semibold text-sky-200 hover:text-white transition-all active:scale-95"
-                                >
-                                    <TicketIcon className="w-3.5 h-3.5 text-brand-400" />
-                                    <span>Sudah daftar? Buka E-Badge Saya</span>
-                                </button>
+                                {!hasActiveBadge && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsFindBadgeOpen(true)}
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-900/50 hover:bg-sky-800/70 border border-sky-700/60 text-xs font-semibold text-sky-200 hover:text-white transition-all active:scale-95"
+                                    >
+                                        <TicketIcon className="w-3.5 h-3.5 text-brand-400" />
+                                        <span>Sudah daftar? Buka E-Badge Saya</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
 
                         {/* Active Saved E-Badge Banner */}
-                        <ActiveBadgeBanner className="mb-5" />
+                        <ActiveBadgeBanner
+                            className="mb-5"
+                            onDismiss={() => setHasActiveBadge(false)}
+                        />
 
                         {/* Validation Alert */}
                         {clientError && (

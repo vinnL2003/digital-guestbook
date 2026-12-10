@@ -259,32 +259,22 @@ export default function Ticket({ visit, setting }: TicketProps) {
                     <div className="max-w-md w-full space-y-6">
 
                         {/* Action Bar (hidden during print) */}
-                        <div className="print:hidden flex flex-wrap items-center justify-between gap-2">
-                            <Link
-                                href={route('guest.check-in')}
-                                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-800/60 text-xs sm:text-sm font-medium text-sky-200 transition-all active:scale-95"
+                        <div className="print:hidden flex flex-wrap items-center justify-end gap-2">
+                            <Button
+                                variant="outline"
+                                onClick={handlePrint}
+                                className="gap-1.5 h-10 px-3 sm:px-3.5 text-xs sm:text-sm border-sky-800 bg-sky-950/60 hover:bg-sky-900/80 text-sky-200 active:scale-95 transition-transform"
                             >
-                                <ArrowLeft className="w-4 h-4" />
-                                <span>Input Tamu Lain</span>
-                            </Link>
-
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    onClick={handlePrint}
-                                    className="gap-1.5 h-10 px-3 sm:px-3.5 text-xs sm:text-sm border-sky-800 bg-sky-950/60 hover:bg-sky-900/80 text-sky-200 active:scale-95 transition-transform"
-                                >
-                                    <Printer className="w-4 h-4" />
-                                    <span>Cetak</span>
-                                </Button>
-                                <Button
-                                    onClick={handleDownloadPdf}
-                                    className="gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20 active:scale-95 transition-transform"
-                                >
-                                    <Download className="w-4 h-4" />
-                                    <span>Unduh PDF</span>
-                                </Button>
-                            </div>
+                                <Printer className="w-4 h-4" />
+                                <span>Cetak</span>
+                            </Button>
+                            <Button
+                                onClick={handleDownloadPdf}
+                                className="gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20 active:scale-95 transition-transform"
+                            >
+                                <Download className="w-4 h-4" />
+                                <span>Unduh PDF</span>
+                            </Button>
                         </div>
 
                         {/* ======================================================== */}

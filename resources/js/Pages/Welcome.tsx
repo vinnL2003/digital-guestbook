@@ -14,6 +14,7 @@ import { GlassFold } from '@/components/ui/glass-fold';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
 import FindBadgeModal from '@/Components/FindBadgeModal';
+import { getActiveBadge } from '@/lib/activeBadge';
 
 interface WelcomeProps {
     setting: SiteSetting;
@@ -23,6 +24,11 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
     const [currentTime, setCurrentTime] = useState<string>('');
     const [currentDate, setCurrentDate] = useState<string>('');
     const [isFindBadgeOpen, setIsFindBadgeOpen] = useState<boolean>(false);
+    const [hasActiveBadge, setHasActiveBadge] = useState<boolean>(false);
+
+    useEffect(() => {
+        setHasActiveBadge(!!getActiveBadge());
+    }, []);
 
     useEffect(() => {
         const updateClock = () => {
@@ -145,7 +151,10 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                         </div>
 
                         {/* Active Saved E-Badge Banner (jika tamu sudah registrasi dari perangkat ini) */}
-                        <ActiveBadgeBanner className="text-left" />
+                        <ActiveBadgeBanner
+                            className="text-left"
+                            onDismiss={() => setHasActiveBadge(false)}
+                        />
 
                         {/* Prominent PLN Check-In CTA Button */}
                         <div className="pt-2 flex flex-col items-center justify-center gap-3">
@@ -158,14 +167,16 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                                 <ArrowRight className="w-6 h-6 text-white/80" />
                             </Link>
 
-                            <button
-                                type="button"
-                                onClick={() => setIsFindBadgeOpen(true)}
-                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold transition-all active:scale-95"
-                            >
-                                <TicketIcon className="w-4 h-4 text-brand-400" />
-                                <span>Sudah Registrasi? Buka E-Badge Saya</span>
-                            </button>
+                            {!hasActiveBadge && (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsFindBadgeOpen(true)}
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold transition-all active:scale-95"
+                                >
+                                    <TicketIcon className="w-4 h-4 text-brand-400" />
+                                    <span>Sudah Registrasi? Buka E-Badge Saya</span>
+                                </button>
+                            )}
                         </div>
 
                         {/* Security & Integrity Note */}
