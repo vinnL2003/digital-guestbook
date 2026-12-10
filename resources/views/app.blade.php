@@ -10,7 +10,13 @@
 
         <link rel="icon" type="image/png" href="/images/Logo_PLN.png">
 
-        <title inertia>{{ config('app.name', 'PT PLN (Persero) UPT Manado') }}</title>
+        @php
+            $configuredAppName = config('app.name');
+            $pageTitle = (!$configuredAppName || strtolower(trim($configuredAppName)) === 'laravel')
+                ? 'Buku Tamu Digital - PT PLN (Persero) UPT Manado'
+                : $configuredAppName;
+        @endphp
+        <title inertia>{{ $pageTitle }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
