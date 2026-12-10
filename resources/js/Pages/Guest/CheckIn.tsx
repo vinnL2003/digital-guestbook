@@ -504,7 +504,7 @@ export default function CheckIn({ setting, divisions }: CheckInProps) {
                                                 required
                                                 value={data.destination_person}
                                                 onChange={(e) => setData('destination_person', e.target.value)}
-                                                placeholder="Contoh: Bpk. Ricky Tangkuman / Staff Pemeliharaan Gardu"
+                                                placeholder="Contoh: Bpk. Yeremia Lamania"
                                                 className="w-full pl-10 pr-4 py-3 min-h-[48px] rounded-xl bg-zinc-950/80 border border-amber-500/40 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 text-white placeholder-zinc-500 text-base sm:text-sm transition-all"
                                             />
                                         </div>
