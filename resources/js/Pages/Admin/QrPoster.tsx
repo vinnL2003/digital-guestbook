@@ -324,7 +324,7 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                             </div>
 
                             <div className="inline-block px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold uppercase tracking-widest">
-                                {targetType === 'check-out' ? 'Pos Keamanan • Check-Out Mandiri' : 'Sistem Buku Tamu Digital'}
+                                Sistem Buku Tamu Digital
                             </div>
                         </div>
 

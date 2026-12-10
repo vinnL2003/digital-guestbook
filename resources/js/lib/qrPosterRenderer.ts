@@ -186,10 +186,7 @@ export async function renderQrPosterCanvas({
     ctx.fillText('UNIT PELAKSANA TRANSMISI MANADO', centerX, 314);
 
     // Pill Badge
-    const pillLabel =
-        targetType === 'check-out'
-            ? 'POS KEAMANAN • CHECK-OUT MANDIRI'
-            : 'SISTEM BUKU TAMU DIGITAL';
+    const pillLabel = 'SISTEM BUKU TAMU DIGITAL';
     ctx.font = `700 22px ${FONT_FAMILY}`;
     const pillTextW = ctx.measureText(pillLabel).width;
     const pillW = pillTextW + 64;
