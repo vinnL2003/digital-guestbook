@@ -10,6 +10,7 @@ class Visit extends Model
     use HasFactory;
 
     protected $fillable = [
+        'office_location_id',
         'ticket_code',
         'visitor_name',
         'institution',
@@ -26,6 +27,24 @@ class Visit extends Model
         'check_out_time',
         'checked_out_by',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Visit $visit): void {
+            if (is_null($visit->office_location_id)) {
+                $divisionLocationId = $visit->division_id
+                    ? Division::where('id', $visit->division_id)->value('office_location_id')
+                    : null;
+
+                $visit->office_location_id = $divisionLocationId ?? OfficeLocation::headOffice()->id;
+            }
+        });
+    }
+
+    public function officeLocation()
+    {
+        return $this->belongsTo(OfficeLocation::class);
+    }
 
     protected function casts(): array
     {

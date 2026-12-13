@@ -71,9 +71,9 @@ class SiteSetting extends Model
         $setting = self::firstOrCreate(
             ['id' => 1],
             [
-                'organization_name' => 'PT PLN (Persero) UPT Manado',
-                'welcome_title' => 'Buku Tamu Digital PT PLN (Persero) UPT Manado',
-                'welcome_subtitle' => 'Selamat datang di Kantor PT PLN (Persero) Unit Pelaksana Transmisi Manado. Silakan lakukan pencatatan kehadiran kunjungan Anda.',
+                'organization_name' => 'Kantor Induk UPT Manado',
+                'welcome_title' => 'Buku Tamu Digital UPT Manado',
+                'welcome_subtitle' => 'Silakan isi registrasi kunjungan sebelum memasuki area kerja kantor induk PT PLN (Persero) UPT Manado.',
                 'logo_url' => '/images/Logo_PLN.png',
                 'announcement_text' => null,
                 'security_induction_title' => 'Security Induction PT PLN (Persero) UPT Manado',

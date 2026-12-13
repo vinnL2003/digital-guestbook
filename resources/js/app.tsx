@@ -4,6 +4,7 @@ import './bootstrap';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
+import { ThemeProvider } from './lib/theme';
 
 const rawAppName = import.meta.env.VITE_APP_NAME;
 const appName = !rawAppName || rawAppName.trim().toLowerCase() === 'laravel'
@@ -20,10 +21,14 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
-        root.render(<App {...props} />);
+        root.render(
+            <ThemeProvider>
+                <App {...props} />
+            </ThemeProvider>
+        );
     },
     progress: {
-        color: '#0099D8',
+        color: '#14A2BA',
         showSpinner: false,
     },
 });

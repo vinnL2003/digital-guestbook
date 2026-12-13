@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import SecurityInductionModal, { InductionZoneKey } from '@/Components/SecurityInductionModal';
 import { Head, useForm, router } from '@inertiajs/react';
-import { PageProps, SiteSetting, User } from '@/types';
+import { OfficeLocation, PageProps, SiteSetting, User } from '@/types';
 import {
     Sliders,
     Users,
@@ -19,30 +19,79 @@ import {
     FileText,
     AlertTriangle,
     Eye,
-    Shield
+    Shield,
+    Image as ImageIcon,
+    Upload
 } from 'lucide-react';
 
 interface SettingsProps {
     setting: SiteSetting;
+    location?: OfficeLocation;
     users: User[];
 }
 
-export default function Settings({ auth, setting, users }: PageProps<SettingsProps>) {
-    const [activeTab, setActiveTab] = useState<'cms' | 'induction' | 'users'>('cms');
+export default function Settings({ auth, setting, location, users }: PageProps<SettingsProps>) {
+    const isHeadOffice = location ? location.is_head_office : true;
+    const [activeTab, setActiveTab] = useState<'welcome' | 'office' | 'induction' | 'users'>('welcome');
     const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
     const [previewZone, setPreviewZone] = useState<InductionZoneKey>('merah');
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
-    // CMS Form
-    const cmsForm = useForm({
-        organization_name: setting.organization_name,
-        welcome_title: setting.welcome_title,
-        welcome_subtitle: setting.welcome_subtitle || '',
-        announcement_text: setting.announcement_text || '',
+    // Logo & Kata Sambutan Halaman Awal Form
+    const welcomeForm = useForm({
+        welcome_title: location?.welcome_title || setting.welcome_title || `Buku Tamu Digital ${location?.name || ''}`,
+        welcome_subtitle: location?.welcome_subtitle ?? (setting.welcome_subtitle || ''),
+        announcement_text: location?.announcement_text ?? (isHeadOffice ? (setting.announcement_text || '') : ''),
+        logo: null as File | null,
+        remove_logo: false as boolean,
     });
 
-    const handleCmsSubmit = (e: React.FormEvent) => {
+    const handleWelcomeSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        cmsForm.post(route('admin.settings.update'), {
+        welcomeForm.post(route('admin.settings.update'), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                welcomeForm.setData('logo', null);
+                welcomeForm.setData('remove_logo', false);
+                setLogoPreview(null);
+            },
+        });
+    };
+
+    const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0] ?? null;
+        welcomeForm.setData((prev) => ({
+            ...prev,
+            logo: file,
+            remove_logo: false,
+        }));
+        if (file) {
+            setLogoPreview(URL.createObjectURL(file));
+        } else {
+            setLogoPreview(null);
+        }
+    };
+
+    const handleResetLogo = () => {
+        setLogoPreview('/images/Logo_UPT_Manado.png');
+        welcomeForm.setData((prev) => ({
+            ...prev,
+            logo: null,
+            remove_logo: true,
+        }));
+    };
+
+    // Info Detail Kantor Form
+    const officeForm = useForm({
+        name: location?.name || setting.organization_name,
+        address: location?.address || '',
+        contact_phone: location?.contact_phone || '',
+    });
+
+    const handleOfficeSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        officeForm.post(route('admin.settings.update'), {
             preserveScroll: true,
         });
     };
@@ -113,41 +162,54 @@ export default function Settings({ auth, setting, users }: PageProps<SettingsPro
             header={
                 <div>
                     <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
-                        Pengaturan Tampilan Publik (CMS) & Akun Petugas
+                        Info Detail {location?.name ?? 'Kantor'} & Akun Petugas
                     </h2>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                        Kelola branding instansi, pengumuman lobi, dan hak akses pengguna.
+                        Kelola informasi kantor, teks sambutan tamu, pengumuman, dan akun admin/operator khusus {location?.name ?? 'kantor ini'}.
                     </p>
                 </div>
             }
         >
-            <Head title="Pengaturan CMS & Akun - Buku Tamu Digital" />
+            <Head title={`Info Kantor & Akun - ${location?.name ?? 'Buku Tamu Digital'}`} />
 
             <div className="py-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
                 {/* Tabs */}
                 <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar whitespace-nowrap -mx-4 px-4 sm:mx-0 sm:px-0">
                     <button
-                        onClick={() => setActiveTab('cms')}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'cms'
-                                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                        onClick={() => setActiveTab('welcome')}
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'welcome'
+                                ? 'border-brand-600 text-brand-700 dark:text-brand-400'
+                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                            }`}
+                    >
+                        <ImageIcon className="w-4 h-4" />
+                        <span>Logo & Kata Sambutan</span>
+                    </button>
+
+                    <button
+                        onClick={() => setActiveTab('office')}
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'office'
+                                ? 'border-brand-600 text-brand-700 dark:text-brand-400'
                                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
                             }`}
                     >
                         <Sliders className="w-4 h-4" />
-                        <span>Pengaturan Tampilan Depan & Lobi</span>
+                        <span>Info Detail Kantor</span>
                     </button>
 
-                    <button
-                        onClick={() => setActiveTab('induction')}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'induction'
-                                ? 'border-brand-600 text-brand-600 dark:text-brand-400'
-                                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-                            }`}
-                    >
-                        <ShieldCheck className="w-4 h-4" />
-                        <span>Security Induction (K3 & Zonasi PLN)</span>
-                    </button>
+                    {isHeadOffice && (
+                        <button
+                            onClick={() => setActiveTab('induction')}
+                            className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-all ${activeTab === 'induction'
+                                    ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                                }`}
+                        >
+                            <ShieldCheck className="w-4 h-4" />
+                            <span>Security Induction (K3 & Zonasi PLN)</span>
+                        </button>
+                    )}
 
                     <button
                         onClick={() => setActiveTab('users')}
@@ -161,75 +223,193 @@ export default function Settings({ auth, setting, users }: PageProps<SettingsPro
                     </button>
                 </div>
 
-                {/* Tab 1: CMS Settings */}
-                {activeTab === 'cms' && (
+                {/* Tab 1: Logo & Kata Sambutan Halaman Awal */}
+                {activeTab === 'welcome' && (
                     <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-                        <form onSubmit={handleCmsSubmit} className="space-y-6 max-w-2xl">
+                        <form onSubmit={handleWelcomeSubmit} className="space-y-6 max-w-2xl">
+                            {/* Upload & Preview Logo Kantor */}
+                            <div className="p-4 sm:p-5 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530] border border-[#14A2BA]/35 space-y-4">
+                                <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                        <h3 className="text-sm font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+                                            <ImageIcon className="w-4 h-4 text-[#14A2BA]" />
+                                            <span>Logo Resmi {location?.name ?? 'Kantor'}</span>
+                                        </h3>
+                                        <p className="text-xs text-zinc-600 dark:text-[#E7F6F9]/75 mt-0.5">
+                                            Ditampilkan berdampingan dengan Logo PLN pada halaman sambutan paling awal, formulir tamu, E-Badge, dan poster QR.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                                    <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#082732] border border-[#14A2BA]/40 shrink-0 self-start">
+                                        <img
+                                            src="/images/Logo_PLN.png"
+                                            alt="Logo PLN"
+                                            className="h-10 w-auto object-contain"
+                                        />
+                                        <div className="h-7 w-px bg-[#14A2BA]/40" />
+                                        <img
+                                            src={logoPreview || location?.logo_url || '/images/Logo_UPT_Manado.png'}
+                                            alt={`Logo ${location?.name || 'Kantor'}`}
+                                            className="h-10 max-w-[120px] w-auto object-contain"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2 flex-1">
+                                        <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#125D72] hover:bg-[#14A2BA] text-white text-xs font-bold cursor-pointer transition-colors shadow-sm">
+                                            <Upload className="w-3.5 h-3.5" />
+                                            <span>Pilih File Logo Baru</span>
+                                            <input
+                                                type="file"
+                                                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                                                onChange={handleLogoFileChange}
+                                                className="hidden"
+                                            />
+                                        </label>
+
+                                        {(location?.logo_url || logoPreview) && !welcomeForm.data.remove_logo && (
+                                            <button
+                                                type="button"
+                                                onClick={handleResetLogo}
+                                                className="ml-2 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                                            >
+                                                <RotateCcw className="w-3.5 h-3.5" />
+                                                <span>Gunakan Logo Default</span>
+                                            </button>
+                                        )}
+
+                                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                            Format PNG, JPG, WEBP, atau SVG transparan (maksimal 2 MB).
+                                        </p>
+                                        {welcomeForm.errors.logo && (
+                                            <p className="text-xs text-rose-500 font-medium">{welcomeForm.errors.logo}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
                             <div>
                                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    Nama Instansi / Kantor Pemerintahan <span className="text-rose-500">*</span>
+                                    Judul Sambutan Halaman Awal <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     type="text"
                                     required
-                                    value={cmsForm.data.organization_name}
-                                    onChange={(e) => cmsForm.setData('organization_name', e.target.value)}
-                                    placeholder="Contoh: Dinas Penanaman Modal & PTSP"
+                                    value={welcomeForm.data.welcome_title}
+                                    onChange={(e) => welcomeForm.setData('welcome_title', e.target.value)}
+                                    placeholder="Contoh: Buku Tamu Digital Gardu Induk Teling"
                                     className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
                                 />
                             </div>
 
                             <div>
                                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    Judul Sambutan Halaman Depan <span className="text-rose-500">*</span>
-                                </label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={cmsForm.data.welcome_title}
-                                    onChange={(e) => cmsForm.setData('welcome_title', e.target.value)}
-                                    placeholder="Contoh: Selamat Datang di Buku Tamu Digital"
-                                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    Sub-Judul / Petunjuk Tamu Baru
+                                    Kata Sambutan / Petunjuk Halaman Pertama
                                 </label>
                                 <textarea
                                     rows={3}
-                                    value={cmsForm.data.welcome_subtitle}
-                                    onChange={(e) => cmsForm.setData('welcome_subtitle', e.target.value)}
-                                    placeholder="Teks petunjuk singkat yang muncul di bawah judul utama."
+                                    value={welcomeForm.data.welcome_subtitle}
+                                    onChange={(e) => welcomeForm.setData('welcome_subtitle', e.target.value)}
+                                    placeholder="Tuliskan kata sambutan yang muncul saat halaman pertama dibuka tamu."
                                     className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500 resize-none"
                                 />
                             </div>
 
                             <div>
                                 <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                                    Teks Pengumuman Lobi (Announcement Banner)
+                                    Teks Pengumuman Lobi / Pos Keamanan
                                 </label>
                                 <input
                                     type="text"
-                                    value={cmsForm.data.announcement_text}
-                                    onChange={(e) => cmsForm.setData('announcement_text', e.target.value)}
-                                    placeholder="Contoh: Jam pelayanan kunjungan tatap muka: 08.00 - 15.30 WIB"
+                                    value={welcomeForm.data.announcement_text}
+                                    onChange={(e) => welcomeForm.setData('announcement_text', e.target.value)}
+                                    placeholder="Contoh: Jam kunjungan tatap muka: 08.00 - 16.00 WITA • Wajib pakai APD di area GI"
                                     className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
                                 />
                                 <span className="text-[11px] text-zinc-400 mt-1 block">
-                                    *Kosongkan bila tidak ingin menampilkan pita pengumuman di halaman depan.
+                                    *Kosongkan bila tidak ingin menampilkan pita pengumuman pada halaman depan kantor Anda.
                                 </span>
                             </div>
 
                             <div className="pt-2">
                                 <button
                                     type="submit"
-                                    disabled={cmsForm.processing}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all"
+                                    disabled={welcomeForm.processing}
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all disabled:opacity-50"
                                 >
                                     <Save className="w-4 h-4" />
-                                    <span>Simpan Perubahan Tampilan</span>
+                                    <span>{welcomeForm.processing ? 'Menyimpan...' : 'Simpan Logo & Kata Sambutan'}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {/* Tab 2: Info Detail Kantor */}
+                {activeTab === 'office' && (
+                    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <form onSubmit={handleOfficeSubmit} className="space-y-5 max-w-2xl">
+                            <div className="p-3.5 rounded-2xl bg-[#E7F6F9]/60 dark:bg-[#072530] border border-[#14A2BA]/35 text-xs text-[#125D72] dark:text-[#E7F6F9] space-y-1">
+                                <p>
+                                    Anda mengelola info resmi untuk <strong>{location?.name ?? 'Kantor'}</strong>{location?.ultg ? ` (${location.ultg})` : ''}.
+                                </p>
+                                <p className="text-[11px] opacity-85">
+                                    Halaman Tamu: <code className="font-mono font-bold">{isHeadOffice ? '/' : `/gi-${location?.slug}`}</code> • Portal Login Kantor: <code className="font-mono font-bold">{isHeadOffice ? '/login' : `/gi-${location?.slug}/login`}</code>
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                                        Nama Kantor / Unit <span className="text-rose-500">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={officeForm.data.name}
+                                        onChange={(e) => officeForm.setData('name', e.target.value)}
+                                        placeholder="Contoh: Gardu Induk Teling"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                    />
+                                    {officeForm.errors.name && <p className="text-xs text-rose-500 mt-1">{officeForm.errors.name}</p>}
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                                        Nomor Telepon / Kontak Kantor
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={officeForm.data.contact_phone}
+                                        onChange={(e) => officeForm.setData('contact_phone', e.target.value)}
+                                        placeholder="Contoh: (0431) 851234 / Pos Security"
+                                        className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                                    Alamat Lengkap Kantor / Gardu Induk
+                                </label>
+                                <input
+                                    type="text"
+                                    value={officeForm.data.address}
+                                    onChange={(e) => officeForm.setData('address', e.target.value)}
+                                    placeholder="Contoh: Jl. Tompakwa No.1, Bumi Nyiur, Kota Manado"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white focus:ring-2 focus:ring-brand-500"
+                                />
+                            </div>
+
+                            <div className="pt-2">
+                                <button
+                                    type="submit"
+                                    disabled={officeForm.processing}
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all disabled:opacity-50"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    <span>{officeForm.processing ? 'Menyimpan...' : 'Simpan Info Kantor'}</span>
                                 </button>
                             </div>
                         </form>
@@ -237,7 +417,7 @@ export default function Settings({ auth, setting, users }: PageProps<SettingsPro
                 )}
 
                 {/* Tab 2: Security Induction Settings */}
-                {activeTab === 'induction' && (
+                {activeTab === 'induction' && isHeadOffice && (
                     <div className="space-y-6">
                         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 shadow-sm">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-zinc-200 dark:border-zinc-800">

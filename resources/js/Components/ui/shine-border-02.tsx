@@ -64,7 +64,7 @@ export const ShineBorder = ({
         </div>
 
         {/* Opaque Inner Content Layer so scanner glow only travels along the border */}
-        <div className="relative z-10 rounded-[22px] bg-[#071526] h-full overflow-hidden">
+        <div className="relative z-10 rounded-[22px] bg-white dark:bg-[#0B3543] h-full overflow-hidden">
           {children}
         </div>
       </div>

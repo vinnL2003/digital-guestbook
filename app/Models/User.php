@@ -19,6 +19,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'office_location_id',
         'name',
         'email',
         'password',
@@ -50,9 +51,38 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (User $user): void {
+            if ($user->role !== 'super_admin' && is_null($user->office_location_id)) {
+                $user->office_location_id = OfficeLocation::headOffice()->id;
+            }
+        });
+    }
+
+    public function officeLocation()
+    {
+        return $this->belongsTo(OfficeLocation::class);
+    }
+
+    public function resolvedOfficeLocation(): OfficeLocation
+    {
+        return $this->officeLocation ?? OfficeLocation::headOffice();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isHeadOfficeAdmin(): bool
+    {
+        return $this->isAdmin() && $this->resolvedOfficeLocation()->is_head_office;
     }
 
     public function isOperator(): bool

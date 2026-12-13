@@ -13,9 +13,11 @@ import {
     CheckCircle2, 
     AlertCircle, 
     Info,
-    QrCode
+    QrCode,
+    MapPin
 } from 'lucide-react';
 import { PageProps } from '@/types';
+import { ThemeToggleButton } from '@/lib/theme';
 
 export default function Authenticated({
     header,
@@ -24,29 +26,42 @@ export default function Authenticated({
     const { url, props } = usePage<PageProps>();
     const { auth, flash } = props;
     const user = auth.user;
+    const isSuperAdmin = user?.role === 'super_admin';
+    const activeLocation = user?.office_location;
+    const isHeadOffice = activeLocation ? activeLocation.is_head_office : true;
+    const guestRegisterUrl = !isHeadOffice && activeLocation
+        ? route('guest.gi.welcome', activeLocation.slug)
+        : route('guest.welcome');
+    const homeBrandHref = isSuperAdmin ? route('admin.locations.index') : route('dashboard');
+    const brandLocationLabel = isSuperAdmin
+        ? 'Admin Master • Pengawasan UPT & GI'
+        : !isHeadOffice && activeLocation
+            ? `${activeLocation.name} • ${activeLocation.ultg || 'Buku Tamu Digital'}`
+            : `${activeLocation?.name || 'UPT Manado'} • Buku Tamu Digital`;
     const pageKey = url.split('?')[0];
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 
     return (
-        <div className="min-h-[100dvh] w-full overflow-x-clip bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100 print:bg-white print:text-zinc-900">
-            <nav className="print:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-zinc-900/95">
+        <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#072530] font-sans text-zinc-900 dark:text-[#E7F6F9] print:bg-white print:text-zinc-900 transition-colors duration-300">
+            <nav className="print:hidden border-b-2 border-[#14A2BA]/35 dark:border-[#125D72]/70 bg-white/95 dark:bg-[#0B3543]/95 sticky top-0 z-40 backdrop-blur-md shadow-sm">
+                <div className="h-1 w-full pln-ribbon-flow" />
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between items-center">
                         <div className="flex items-center gap-8">
                             <div className="flex shrink-0 items-center">
-                                <Link href={route('dashboard')} className="flex items-center gap-3">
+                                <Link href={homeBrandHref} className="flex items-center gap-3">
                                     <div className="flex items-center gap-2">
                                         <img
                                             src="/images/Logo_PLN.png"
                                             alt="Logo PLN"
                                             className="h-8 w-auto object-contain"
                                         />
-                                        <div className="h-6 w-px bg-zinc-300 dark:bg-zinc-700" />
+                                        <div className="h-6 w-px bg-[#D9D9D9] dark:bg-[#14A2BA]/40" />
                                         <img
-                                            src="/images/Logo_UPT_Manado.png"
-                                            alt="Logo UPT Manado"
+                                            src={activeLocation?.logo_url || '/images/Logo_UPT_Manado.png'}
+                                            alt={`Logo ${activeLocation?.name || 'UPT Manado'}`}
                                             className="h-7 w-auto object-contain"
                                         />
                                     </div>
@@ -54,65 +69,81 @@ export default function Authenticated({
                                         <span className="font-extrabold text-sm tracking-tight text-zinc-900 dark:text-white block leading-tight">
                                             PT PLN (Persero)
                                         </span>
-                                        <span className="text-[10px] text-sky-600 dark:text-brand-400 font-bold block">
-                                            UPT Manado • Buku Tamu Digital
+                                        <span className="text-[10px] text-[#125D72] dark:text-[#14A2BA] font-bold block">
+                                            {brandLocationLabel}
                                         </span>
                                     </div>
                                 </Link>
                             </div>
 
                             <div className="hidden space-x-2 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                    className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
-                                >
-                                    <LayoutDashboard className="w-4 h-4 text-brand-500" />
-                                    <span>Dasbor Pantauan</span>
-                                </NavLink>
-
-                                <NavLink
-                                    href={route('admin.divisions.index')}
-                                    active={route().current('admin.divisions.*')}
-                                    className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
-                                >
-                                    <Layers className="w-4 h-4 text-emerald-500" />
-                                    <span>Master Divisi</span>
-                                </NavLink>
-
-                                <NavLink
-                                    href={route('admin.qr-poster')}
-                                    active={route().current('admin.qr-poster')}
-                                    className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
-                                >
-                                    <QrCode className="w-4 h-4 text-sky-500" />
-                                    <span>Poster QR Code</span>
-                                </NavLink>
-
-                                {user.role === 'admin' && (
+                                {isSuperAdmin ? (
                                     <NavLink
-                                        href={route('admin.settings.index')}
-                                        active={route().current('admin.settings.*')}
+                                        href={route('admin.locations.index')}
+                                        active={route().current('admin.locations.*')}
                                         className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
                                     >
-                                        <Settings className="w-4 h-4 text-purple-500" />
-                                        <span>CMS & Akun</span>
+                                        <MapPin className="w-4 h-4 text-amber-500" />
+                                        <span>Master Kantor & Gardu Induk</span>
                                     </NavLink>
+                                ) : (
+                                    <>
+                                        <NavLink
+                                            href={route('dashboard')}
+                                            active={route().current('dashboard')}
+                                            className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                                        >
+                                            <LayoutDashboard className="w-4 h-4 text-brand-500" />
+                                            <span>Dasbor Pantauan</span>
+                                        </NavLink>
+
+                                        <NavLink
+                                            href={route('admin.divisions.index')}
+                                            active={route().current('admin.divisions.*')}
+                                            className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                                        >
+                                            <Layers className="w-4 h-4 text-emerald-500" />
+                                            <span>Master Divisi</span>
+                                        </NavLink>
+
+                                        <NavLink
+                                            href={route('admin.qr-poster')}
+                                            active={route().current('admin.qr-poster')}
+                                            className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                                        >
+                                            <QrCode className="w-4 h-4 text-sky-500" />
+                                            <span>Poster QR Code</span>
+                                        </NavLink>
+
+                                        {user.role === 'admin' && (
+                                            <NavLink
+                                                href={route('admin.settings.index')}
+                                                active={route().current('admin.settings.*')}
+                                                className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
+                                            >
+                                                <Settings className="w-4 h-4 text-purple-500" />
+                                                <span>Info Kantor & Akun</span>
+                                            </NavLink>
+                                        )}
+                                    </>
                                 )}
                             </div>
                         </div>
 
                         {/* Right side controls */}
-                        <div className="hidden sm:flex sm:items-center sm:gap-3">
-                            <Link
-                                href={route('guest.welcome')}
-                                target="_blank"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-all"
-                                title="Buka Tampilan Registrasi Tamu di Tab Baru"
-                            >
-                                <Monitor className="w-3.5 h-3.5 text-zinc-400" />
-                                <span>Layar Registrasi Tamu</span>
-                            </Link>
+                        <div className="hidden sm:flex sm:items-center sm:gap-2.5">
+                            <ThemeToggleButton compact />
+                            {!isSuperAdmin && (
+                                <Link
+                                    href={guestRegisterUrl}
+                                    target="_blank"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E7F6F9] hover:bg-[#14A2BA]/15 dark:bg-[#072530] dark:hover:bg-[#125D72] text-[#125D72] dark:text-[#E7F6F9] border border-[#D9D9D9] dark:border-[#125D72] transition-all"
+                                    title="Buka Tampilan Registrasi Tamu di Tab Baru"
+                                >
+                                    <Monitor className="w-3.5 h-3.5 text-[#14A2BA]" />
+                                    <span>Layar Registrasi Tamu</span>
+                                </Link>
+                            )}
 
                             <div className="relative">
                                 <Dropdown>
@@ -158,8 +189,9 @@ export default function Authenticated({
                             </div>
                         </div>
 
-                        {/* Hamburger for mobile */}
-                        <div className="-me-2 flex items-center sm:hidden">
+                        {/* Hamburger & quick theme toggle for mobile */}
+                        <div className="-me-2 flex items-center gap-1.5 sm:hidden">
+                            <ThemeToggleButton compact />
                             <button
                                 onClick={() =>
                                     setShowingNavigationDropdown(
@@ -210,35 +242,46 @@ export default function Authenticated({
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2 px-4">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dasbor Pantauan
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            href={route('admin.divisions.index')}
-                            active={route().current('admin.divisions.*')}
-                        >
-                            Master Divisi
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            href={route('admin.qr-poster')}
-                            active={route().current('admin.qr-poster')}
-                        >
-                            Poster QR Code
-                        </ResponsiveNavLink>
-                        {user.role === 'admin' && (
+                        {isSuperAdmin ? (
                             <ResponsiveNavLink
-                                href={route('admin.settings.index')}
-                                active={route().current('admin.settings.*')}
+                                href={route('admin.locations.index')}
+                                active={route().current('admin.locations.*')}
                             >
-                                CMS & Akun
+                                Master Kantor & Gardu Induk
                             </ResponsiveNavLink>
+                        ) : (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('dashboard')}
+                                    active={route().current('dashboard')}
+                                >
+                                    Dasbor Pantauan
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('admin.divisions.index')}
+                                    active={route().current('admin.divisions.*')}
+                                >
+                                    Master Divisi
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('admin.qr-poster')}
+                                    active={route().current('admin.qr-poster')}
+                                >
+                                    Poster QR Code
+                                </ResponsiveNavLink>
+                                {user.role === 'admin' && (
+                                    <ResponsiveNavLink
+                                        href={route('admin.settings.index')}
+                                        active={route().current('admin.settings.*')}
+                                    >
+                                        Info Kantor & Akun
+                                    </ResponsiveNavLink>
+                                )}
+                                <ResponsiveNavLink href={guestRegisterUrl}>
+                                    Layar Registrasi Tamu
+                                </ResponsiveNavLink>
+                            </>
                         )}
-                        <ResponsiveNavLink href={route('guest.welcome')}>
-                            Layar Registrasi Tamu
-                        </ResponsiveNavLink>
                         <ResponsiveNavLink href={route('profile.edit')}>
                             Profil Akun
                         </ResponsiveNavLink>

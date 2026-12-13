@@ -3,23 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Division;
+use App\Models\OfficeLocation;
 use App\Models\SiteSetting;
 use App\Models\Visit;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class GuestController extends Controller
 {
+    private function resolveSubstation(string $slug): OfficeLocation
+    {
+        return OfficeLocation::active()
+            ->substations()
+            ->where('slug', $slug)
+            ->firstOrFail();
+    }
+
     /**
-     * Halaman Utama / Sambutan Registrasi Tamu & QR Code
+     * Halaman Utama / Sambutan Registrasi Tamu & QR Code (Kantor Induk)
      */
     public function welcome(): Response
     {
+        return $this->renderWelcome(OfficeLocation::headOffice());
+    }
+
+    /**
+     * Halaman Utama / Sambutan Registrasi Tamu & QR Code (Gardu Induk)
+     */
+    public function welcomeSubstation(string $slug): Response
+    {
+        return $this->renderWelcome($this->resolveSubstation($slug));
+    }
+
+    private function renderWelcome(OfficeLocation $location): Response
+    {
         $setting = SiteSetting::current();
-        $todayVisitsCount = Visit::whereDate('check_in_time', Carbon::today())->count();
-        $currentlyActive = Visit::where('status', 'checked_in')
+        $todayVisitsCount = Visit::where('office_location_id', $location->id)
+            ->whereDate('check_in_time', Carbon::today())
+            ->count();
+        $currentlyActive = Visit::where('office_location_id', $location->id)
+            ->where('status', 'checked_in')
             ->whereDate('check_in_time', Carbon::today())
             ->count();
 
@@ -27,10 +53,11 @@ class GuestController extends Controller
         $port = request()->getPort();
         $portSuffix = ($port && $port != 80 && $port != 443) ? ":{$port}" : '';
         $qrHost = in_array($host, ['localhost', '127.0.0.1']) ? '192.168.1.25' : $host;
-        $checkInUrl = request()->getScheme() . "://{$qrHost}{$portSuffix}/check-in";
+        $checkInUrl = request()->getScheme() . "://{$qrHost}{$portSuffix}" . $location->checkInPath();
 
         return Inertia::render('Welcome', [
             'setting' => $setting,
+            'location' => $location,
             'todayVisitsCount' => $todayVisitsCount,
             'currentlyActive' => $currentlyActive,
             'checkInUrl' => $checkInUrl,
@@ -38,32 +65,63 @@ class GuestController extends Controller
     }
 
     /**
-     * Formulir Registrasi Mandiri Tamu
+     * Formulir Registrasi Mandiri Tamu (Kantor Induk)
      */
     public function checkInForm(): Response
     {
+        return $this->renderCheckIn(OfficeLocation::headOffice());
+    }
+
+    /**
+     * Formulir Registrasi Mandiri Tamu (Gardu Induk)
+     */
+    public function checkInSubstationForm(string $slug): Response
+    {
+        return $this->renderCheckIn($this->resolveSubstation($slug));
+    }
+
+    private function renderCheckIn(OfficeLocation $location): Response
+    {
         $setting = SiteSetting::current();
         $divisions = Division::active()
+            ->where('office_location_id', $location->id)
             ->orderByRaw("CASE WHEN LOWER(division_name) LIKE '%lainnya%' THEN 1 ELSE 0 END")
             ->orderBy('division_name')
             ->get();
 
         return Inertia::render('Guest/CheckIn', [
             'setting' => $setting,
+            'location' => $location,
             'divisions' => $divisions,
         ]);
     }
 
     /**
-     * Simpan Kunjungan & Tanda Tangan
+     * Simpan Kunjungan & Tanda Tangan (Kantor Induk)
      */
     public function storeCheckIn(Request $request)
+    {
+        return $this->handleStoreCheckIn($request, OfficeLocation::headOffice());
+    }
+
+    /**
+     * Simpan Kunjungan & Tanda Tangan (Gardu Induk)
+     */
+    public function storeSubstationCheckIn(Request $request, string $slug)
+    {
+        return $this->handleStoreCheckIn($request, $this->resolveSubstation($slug));
+    }
+
+    private function handleStoreCheckIn(Request $request, OfficeLocation $location)
     {
         $validated = $request->validate([
             'visitor_name' => ['required', 'string', 'max:255'],
             'institution' => ['required', 'string', 'max:255'],
             'phone_number' => ['required', 'string', 'max:30'],
-            'division_id' => ['required', 'exists:divisions,id'],
+            'division_id' => [
+                'required',
+                Rule::exists('divisions', 'id')->where('office_location_id', $location->id),
+            ],
             'destination_person' => ['nullable', 'string', 'max:255'],
             'visit_zone' => ['nullable', 'in:merah,kuning,biru,hijau'],
             'visitor_count' => ['required', 'integer', 'min:1', 'max:100'],
@@ -77,6 +135,7 @@ class GuestController extends Controller
             'institution.required' => 'Instansi / Asal wajib diisi.',
             'phone_number.required' => 'Nomor WhatsApp / HP wajib diisi.',
             'division_id.required' => 'Pilih divisi atau pihak yang dituju.',
+            'division_id.exists' => 'Divisi yang dipilih tidak valid untuk lokasi ini.',
             'visit_zone.in' => 'Zona kunjungan yang dipilih tidak valid.',
             'purpose.required' => 'Keperluan kunjungan wajib diisi.',
             'signature_base64.required' => 'Tanda tangan digital wajib digoreskan pada kanvas.',
@@ -86,7 +145,8 @@ class GuestController extends Controller
         ]);
 
         // If the chosen division is "Lainnya", validate destination_person is provided
-        $selectedDivision = Division::find($validated['division_id']);
+        $selectedDivision = Division::where('office_location_id', $location->id)
+            ->find($validated['division_id']);
         if ($selectedDivision && str_contains(strtolower($selectedDivision->division_name), 'lainnya')) {
             $request->validate([
                 'destination_person' => ['required', 'string', 'max:255'],
@@ -98,14 +158,15 @@ class GuestController extends Controller
         $ticketCode = Visit::generateTicketCode();
 
         // Primary visitor name and signature (leader / first member)
-        $primaryName = !empty($validated['members'][0]['name']) 
-            ? $validated['members'][0]['name'] 
+        $primaryName = !empty($validated['members'][0]['name'])
+            ? $validated['members'][0]['name']
             : $validated['visitor_name'];
-        $primarySignature = !empty($validated['members'][0]['signature_base64']) 
-            ? $validated['members'][0]['signature_base64'] 
+        $primarySignature = !empty($validated['members'][0]['signature_base64'])
+            ? $validated['members'][0]['signature_base64']
             : $validated['signature_base64'];
 
         $visit = Visit::create([
+            'office_location_id' => $location->id,
             'ticket_code' => $ticketCode,
             'visitor_name' => $primaryName,
             'institution' => $validated['institution'],
@@ -149,19 +210,34 @@ class GuestController extends Controller
      */
     public function showTicket(string $ticket_code): Response
     {
-        $visit = Visit::with(['division', 'members'])->where('ticket_code', $ticket_code)->firstOrFail();
+        $visit = Visit::with(['division', 'members', 'officeLocation'])->where('ticket_code', $ticket_code)->firstOrFail();
         $setting = SiteSetting::current();
+        $location = $visit->officeLocation ?? OfficeLocation::headOffice();
 
         return Inertia::render('Guest/Ticket', [
             'visit' => $visit,
             'setting' => $setting,
+            'location' => $location,
         ]);
     }
 
     /**
-     * Halaman Check-Out Mandiri Tamu
+     * Halaman Check-Out Mandiri Tamu (Kantor Induk)
      */
     public function checkOutForm(Request $request): Response
+    {
+        return $this->renderCheckOut($request, OfficeLocation::headOffice());
+    }
+
+    /**
+     * Halaman Check-Out Mandiri Tamu (Gardu Induk)
+     */
+    public function checkOutSubstationForm(Request $request, string $slug): Response
+    {
+        return $this->renderCheckOut($request, $this->resolveSubstation($slug));
+    }
+
+    private function renderCheckOut(Request $request, OfficeLocation $location): Response
     {
         $setting = SiteSetting::current();
         $ticketCode = $request->query('ticket', $request->query('ticket_code', ''));
@@ -170,16 +246,20 @@ class GuestController extends Controller
 
         if ($ticketCode) {
             $ticketCode = trim(strtoupper($ticketCode));
-            $found = Visit::with(['division', 'members'])->where('ticket_code', $ticketCode)->first();
+            $found = Visit::with(['division', 'members'])
+                ->where('office_location_id', $location->id)
+                ->where('ticket_code', $ticketCode)
+                ->first();
             if ($found) {
                 $visit = $found;
             } else {
-                $error = "Kode ID Tiket '{$ticketCode}' tidak ditemukan dalam sistem.";
+                $error = "Kode ID Tiket '{$ticketCode}' tidak ditemukan pada lokasi {$location->name}.";
             }
         }
 
         return Inertia::render('Guest/CheckOut', [
             'setting' => $setting,
+            'location' => $location,
             'visit' => $visit,
             'queryTicket' => $ticketCode,
             'searchError' => $error,
@@ -187,9 +267,22 @@ class GuestController extends Controller
     }
 
     /**
-     * Proses Check-Out Mandiri Tamu
+     * Proses Check-Out Mandiri Tamu (Kantor Induk)
      */
     public function processCheckOut(Request $request)
+    {
+        return $this->handleProcessCheckOut($request, OfficeLocation::headOffice());
+    }
+
+    /**
+     * Proses Check-Out Mandiri Tamu (Gardu Induk)
+     */
+    public function processSubstationCheckOut(Request $request, string $slug)
+    {
+        return $this->handleProcessCheckOut($request, $this->resolveSubstation($slug));
+    }
+
+    private function handleProcessCheckOut(Request $request, OfficeLocation $location)
     {
         $validated = $request->validate([
             'ticket_code' => ['required', 'string'],
@@ -198,10 +291,12 @@ class GuestController extends Controller
         ]);
 
         $ticketCode = trim(strtoupper($validated['ticket_code']));
-        $visit = Visit::where('ticket_code', $ticketCode)->first();
+        $visit = Visit::where('office_location_id', $location->id)
+            ->where('ticket_code', $ticketCode)
+            ->first();
 
         if (!$visit) {
-            return back()->with('error', "Kode ID Tiket '{$ticketCode}' tidak ditemukan dalam sistem.");
+            return back()->with('error', "Kode ID Tiket '{$ticketCode}' tidak ditemukan pada lokasi {$location->name}.");
         }
 
         if ($visit->status === 'checked_out') {
@@ -215,13 +310,26 @@ class GuestController extends Controller
         ]);
 
         return redirect()->route('guest.ticket', $visit->ticket_code)
-            ->with('success', 'Check-out berhasil! Kunjungan Anda di PT PLN (Persero) UPT Manado telah resmi selesai.');
+            ->with('success', "Check-out berhasil! Kunjungan Anda di {$location->name} telah resmi selesai.");
     }
 
     /**
-     * Cari E-Badge Tamu menggunakan Kode Tiket atau Nomor HP/WhatsApp
+     * Cari E-Badge Tamu menggunakan Kode Tiket atau Nomor HP/WhatsApp (Kantor Induk)
      */
     public function findBadge(Request $request)
+    {
+        return $this->handleFindBadge($request, OfficeLocation::headOffice());
+    }
+
+    /**
+     * Cari E-Badge Tamu menggunakan Kode Tiket atau Nomor HP/WhatsApp (Gardu Induk)
+     */
+    public function findSubstationBadge(Request $request, string $slug)
+    {
+        return $this->handleFindBadge($request, $this->resolveSubstation($slug));
+    }
+
+    private function handleFindBadge(Request $request, OfficeLocation $location)
     {
         $validated = $request->validate([
             'query' => ['required', 'string', 'min:3', 'max:50'],
@@ -233,15 +341,18 @@ class GuestController extends Controller
         $rawQuery = trim($validated['query']);
         $cleanCode = ltrim(strtoupper($rawQuery), '#');
 
-        // 1. Prioritaskan pencarian langsung dengan Kode Tiket
-        $visit = Visit::where('ticket_code', $cleanCode)->first();
+        // 1. Prioritaskan pencarian langsung dengan Kode Tiket pada lokasi aktif
+        $visit = Visit::where('office_location_id', $location->id)
+            ->where('ticket_code', $cleanCode)
+            ->first();
 
-        // 2. Jika tidak ketemu, cari berdasarkan Nomor WhatsApp/HP (7 hari terakhir, prioritaskan yang sedang checked_in)
+        // 2. Jika tidak ketemu, cari berdasarkan Nomor WhatsApp/HP (7 hari terakhir pada lokasi ini)
         if (!$visit) {
             $canonicalInput = $this->canonicalizePhone($rawQuery);
 
             if (strlen($canonicalInput) >= 6) {
-                $recentVisits = Visit::where('check_in_time', '>=', Carbon::now()->subDays(7))
+                $recentVisits = Visit::where('office_location_id', $location->id)
+                    ->where('check_in_time', '>=', Carbon::now()->subDays(7))
                     ->orderByRaw("CASE WHEN status = 'checked_in' THEN 0 ELSE 1 END")
                     ->orderBy('check_in_time', 'desc')
                     ->get(['id', 'ticket_code', 'phone_number', 'status', 'check_in_time']);
@@ -254,7 +365,7 @@ class GuestController extends Controller
 
         if (!$visit) {
             return back()->withErrors([
-                'query' => 'E-Badge tidak ditemukan. Pastikan Nomor WhatsApp/HP atau Kode Tiket sesuai dengan data pendaftaran Anda.',
+                'query' => "E-Badge tidak ditemukan di {$location->name}. Pastikan Nomor WhatsApp/HP atau Kode Tiket sesuai dengan data pendaftaran Anda.",
             ]);
         }
 

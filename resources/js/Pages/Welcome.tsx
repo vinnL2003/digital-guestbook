@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { PageProps, SiteSetting } from '@/types';
+import { OfficeLocation, PageProps, SiteSetting } from '@/types';
 import { 
     PenTool, 
     ArrowRight, 
@@ -8,7 +8,10 @@ import {
     LayoutDashboard,
     Zap,
     ShieldCheck,
-    Ticket as TicketIcon
+    Ticket as TicketIcon,
+    MapPin,
+    Phone,
+    Megaphone
 } from 'lucide-react';
 import { GlassFold } from '@/components/ui/glass-fold';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
@@ -16,20 +19,48 @@ import ActiveBadgeBanner from '@/Components/ActiveBadgeBanner';
 import FindBadgeModal from '@/Components/FindBadgeModal';
 import PageReveal from '@/Components/PageReveal';
 import { getActiveBadge } from '@/lib/activeBadge';
+import { ThemeToggleButton, useTheme } from '@/lib/theme';
 
 interface WelcomeProps {
     setting: SiteSetting;
+    location?: OfficeLocation;
 }
 
-export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
+export default function Welcome({ auth, setting, location }: PageProps<WelcomeProps>) {
+    const { isDark } = useTheme();
+    const isSubstation = Boolean(location && !location.is_head_office);
+    const locationTitle = isSubstation && location ? location.name : (location?.name || 'PT PLN (Persero) UPT Manado');
+    const headerSubtitle = isSubstation && location ? `${location.name} • ${location.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const welcomeHeading = location?.welcome_title
+        ? location.welcome_title
+        : (setting.welcome_title || 'Buku Tamu Digital PT PLN (Persero) UPT Manado');
+    const welcomeSubheading = location?.welcome_subtitle
+        ? location.welcome_subtitle
+        : (setting.welcome_subtitle || 'Selamat datang di Kantor PT PLN (Persero) Unit Pelaksana Transmisi Manado. Silakan lakukan pencatatan kehadiran kunjungan Anda dengan menekan tombol di bawah ini.');
+    const announcementText = location?.announcement_text
+        ? location.announcement_text
+        : (!isSubstation ? setting.announcement_text : null);
+    const checkInHref = isSubstation && location
+        ? route('guest.gi.check-in', location.slug)
+        : route('guest.check-in');
+    const officeLoginHref = isSubstation && location
+        ? route('gi.login', location.slug)
+        : route('login');
+    const isAuthenticatedForThisLocation = Boolean(
+        auth.user &&
+        auth.user.role !== 'super_admin' &&
+        location &&
+        Number(auth.user.office_location_id) === Number(location.id)
+    );
+
     const [currentTime, setCurrentTime] = useState<string>('');
     const [currentDate, setCurrentDate] = useState<string>('');
     const [isFindBadgeOpen, setIsFindBadgeOpen] = useState<boolean>(false);
     const [hasActiveBadge, setHasActiveBadge] = useState<boolean>(false);
 
     useEffect(() => {
-        setHasActiveBadge(!!getActiveBadge());
-    }, []);
+        setHasActiveBadge(!!getActiveBadge(location?.slug ?? null));
+    }, [location?.slug]);
 
     useEffect(() => {
         const updateClock = () => {
@@ -55,75 +86,81 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
 
     return (
         <>
-            <Head title={`Selamat Datang - PT PLN (Persero) UPT Manado`} />
+            <Head title={`Selamat Datang - ${locationTitle}`} />
 
-            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white">
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white">
+                {/* Top Official PLN Palette Ribbon */}
+                <div className="relative z-20 h-1.5 w-full pln-ribbon-flow" />
+
                 {/* Background Effects (Strictly clipped inside container) */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    {/* 21st.dev GlassFold WebGL animated gradient shader with PLN Corporate Colors */}
-                    <div className="absolute inset-0 opacity-40">
+                    {/* 21st.dev GlassFold WebGL animated gradient shader */}
+                    <div className="absolute inset-0 transition-opacity duration-300 opacity-50 dark:opacity-45">
                         <GlassFold 
                             className="w-full h-full"
                             speed={0.25}
                             scale={1.2}
-                            color1="#0099D8" // PLN Electric Cyan
-                            color2="#071526" // PLN Corporate Navy
-                            color3="#FFD500" // PLN Energy Lightning Gold
+                            color1="#14A2BA"
+                            color2={isDark ? '#125D72' : '#7AD1E4'}
+                            color3="#EFE62F"
                         />
                     </div>
 
                     {/* Modern Dot Grid Background Pattern */}
                     <div 
-                        className="absolute inset-0 opacity-15"
+                        className="absolute inset-0 opacity-50 dark:opacity-20"
                         style={{
-                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundImage: `radial-gradient(rgba(18, 93, 114, 0.35) 1px, transparent 1px)`,
                             backgroundSize: '24px 24px',
                         }}
                     />
 
-                    {/* Soft ambient glowing electrical orbs (GPU-friendly on mobile) */}
-                    <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 sm:w-[650px] sm:h-[650px] rounded-full bg-sky-500/15 blur-[80px] sm:blur-[160px] transform-gpu" />
-                    <div className="absolute bottom-10 right-10 w-60 h-60 sm:w-[450px] sm:h-[450px] rounded-full bg-amber-500/10 blur-[80px] sm:blur-[150px] transform-gpu" />
-                    <div className="absolute top-10 left-10 w-56 h-56 sm:w-[400px] sm:h-[400px] rounded-full bg-cyan-500/10 blur-[70px] sm:blur-[130px] transform-gpu" />
+                    {/* Soft ambient glowing orbs */}
+                    <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 sm:w-[650px] sm:h-[650px] rounded-full bg-[#14A2BA]/20 dark:bg-[#14A2BA]/15 blur-[80px] sm:blur-[160px] transform-gpu" />
+                    <div className="absolute bottom-10 right-10 w-60 h-60 sm:w-[450px] sm:h-[450px] rounded-full bg-[#EFE62F]/40 dark:bg-[#EFE62F]/12 blur-[80px] sm:blur-[150px] transform-gpu" />
+                    <div className="absolute top-10 left-10 w-56 h-56 sm:w-[400px] sm:h-[400px] rounded-full bg-[#14A2BA]/25 dark:bg-[#125D72]/25 blur-[70px] sm:blur-[130px] transform-gpu" />
                 </div>
 
                 {/* Top Navigation Bar */}
-                <header className="animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-12 py-3 sm:py-3.5">
+                <header className="animate-pln-header-down relative z-10 border-b-2 border-[#14A2BA]/30 dark:border-[#14A2BA]/25 bg-white/95 dark:bg-[#082732]/90 backdrop-blur-md px-3.5 sm:px-8 lg:px-12 py-3 sm:py-3.5 shadow-sm">
                     <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-                        {/* Dual Logo (PLN & UPT Manado) with Organization Name */}
+                        {/* Dual Logo (PLN & Kantor/Unit) */}
                         <PlnBrandHeader
                             size="md"
                             showTitle={true}
-                            subtitle="Unit Pelaksana Transmisi Manado"
-                            variant="dark"
+                            subtitle={headerSubtitle}
+                            unitLogoUrl={location?.logo_url}
+                            variant="auto"
                         />
 
                         {/* Live Clock & Action */}
-                        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
-                            <div className="hidden sm:flex flex-col items-end border-r border-sky-900/60 pr-5 text-right">
-                                <span className="text-sm font-bold tracking-wider text-sky-200 tabular-nums font-mono flex items-center gap-1.5">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+                            <div className="hidden sm:flex flex-col items-end border-r border-[#D9D9D9] dark:border-[#125D72] pr-4 text-right">
+                                <span className="text-sm font-bold tracking-wider text-[#125D72] dark:text-[#E7F6F9] tabular-nums font-mono flex items-center gap-1.5">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                                     {currentTime || '00:00:00 WITA'}
                                 </span>
-                                <span className="text-[11px] text-zinc-400">
+                                <span className="text-[11px] text-zinc-500 dark:text-[#D9D9D9]/80">
                                     {currentDate}
                                 </span>
                             </div>
 
-                            {auth.user ? (
+                            <ThemeToggleButton />
+
+                            {isAuthenticatedForThisLocation ? (
                                 <Link
                                     href={route('dashboard')}
-                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-950/80 hover:bg-sky-900/90 text-sky-200 border border-sky-700/60 transition-all hover:scale-[1.02] active:scale-95 shadow-sm shrink-0 whitespace-nowrap"
+                                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#125D72] hover:bg-[#14A2BA] text-white dark:bg-[#0B3543]/90 dark:hover:bg-[#125D72] dark:text-[#E7F6F9] border border-[#125D72] dark:border-[#14A2BA]/40 transition-all hover:scale-[1.02] active:scale-95 shadow-sm shrink-0 whitespace-nowrap"
                                 >
-                                    <LayoutDashboard className="w-4 h-4 text-brand-400" />
+                                    <LayoutDashboard className="w-4 h-4 text-[#EFE62F]" />
                                     <span>Buka Dasbor</span>
                                 </Link>
                             ) : (
                                 <Link
-                                    href={route('login')}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-medium text-sky-200 hover:text-white bg-sky-950/60 hover:bg-sky-900/70 border border-sky-800/60 transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                                    href={officeLoginHref}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#125D72] hover:text-white bg-white hover:bg-[#125D72] dark:bg-[#0B3543]/80 dark:hover:bg-[#125D72] dark:text-[#E7F6F9] border border-[#D9D9D9] hover:border-[#125D72] dark:border-[#14A2BA]/35 transition-all active:scale-95 shrink-0 whitespace-nowrap"
                                 >
-                                    <LogIn className="w-4 h-4 text-brand-400" />
+                                    <LogIn className="w-4 h-4 text-[#14A2BA]" />
                                     <span>Masuk Petugas</span>
                                 </Link>
                             )}
@@ -131,32 +168,61 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                     </div>
                 </header>
 
-                {/* Main Hero Section: Focused, Clean & Authentic PLN UPT Manado Theme */}
+                {/* Main Hero Section */}
                 <main className="relative z-10 flex-1 flex items-center justify-center p-6 md:p-12">
                     <div className="max-w-2xl w-full text-center space-y-8 my-auto">
                         
-                        {/* PLN Badge Callout */}
+                        {/* PLN Yellow + Teal Badge Callout */}
                         <PageReveal delay={80}>
-                            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-semibold backdrop-blur-sm shadow-sm">
-                                <Zap className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-                                <span>PT PLN (Persero) • Unit Pelaksana Transmisi Manado</span>
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFE62F] text-[#125D72] border border-[#125D72]/15 dark:bg-[#14A2BA]/15 dark:border-[#14A2BA]/40 dark:text-[#E7F6F9] text-xs font-extrabold backdrop-blur-sm shadow-sm">
+                                <Zap className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F] animate-pulse" />
+                                <span>
+                                    {isSubstation && location
+                                        ? `PT PLN (Persero) UPT Manado • ${location.name}`
+                                        : 'PT PLN (Persero) • Unit Pelaksana Transmisi Manado'}
+                                </span>
                             </div>
                         </PageReveal>
 
                         {/* Title & Subtitle */}
                         <PageReveal delay={180} className="space-y-4">
-                            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
-                                {setting.welcome_title || 'Buku Tamu Digital PT PLN (Persero) UPT Manado'}
+                            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#125D72] dark:text-white tracking-tight leading-tight">
+                                {welcomeHeading}
                             </h2>
-                            <p className="text-base sm:text-lg text-sky-100/80 max-w-lg mx-auto leading-relaxed font-normal">
-                                {setting.welcome_subtitle || 'Selamat datang di Kantor PT PLN (Persero) Unit Pelaksana Transmisi Manado. Silakan lakukan pencatatan kehadiran kunjungan Anda dengan menekan tombol di bawah ini.'}
+                            <p className="text-base sm:text-lg text-zinc-600 dark:text-[#E7F6F9]/85 max-w-lg mx-auto leading-relaxed font-normal">
+                                {welcomeSubheading}
                             </p>
+
+                            {(location?.address || location?.contact_phone) && (
+                                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-zinc-600 dark:text-[#E7F6F9]/75 pt-1">
+                                    {location.address && (
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <MapPin className="w-3.5 h-3.5 text-[#14A2BA] shrink-0" />
+                                            <span>{location.address}</span>
+                                        </span>
+                                    )}
+                                    {location.contact_phone && (
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Phone className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F] shrink-0" />
+                                            <span>{location.contact_phone}</span>
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+
+                            {announcementText && (
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#EFE62F]/35 border border-[#EFE62F] text-[#125D72] dark:bg-[#EFE62F]/10 dark:border-[#EFE62F]/40 dark:text-[#E7F6F9] text-xs font-semibold max-w-xl mx-auto">
+                                    <Megaphone className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F] shrink-0" />
+                                    <span>{announcementText}</span>
+                                </div>
+                            )}
                         </PageReveal>
 
-                        {/* Active Saved E-Badge Banner (jika tamu sudah registrasi dari perangkat ini) */}
+                        {/* Active Saved E-Badge Banner */}
                         <PageReveal delay={280}>
                             <ActiveBadgeBanner
                                 className="text-left"
+                                location={location}
                                 onDismiss={() => setHasActiveBadge(false)}
                             />
                         </PageReveal>
@@ -164,29 +230,29 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                         {/* Prominent PLN Check-In CTA Button */}
                         <PageReveal delay={360} className="pt-2 flex flex-col items-center justify-center gap-3">
                             <Link
-                                href={route('guest.check-in')}
-                                className="group w-full sm:w-auto inline-flex items-center justify-center gap-3.5 px-10 py-5 rounded-2xl bg-gradient-to-r from-sky-600 via-brand-500 to-sky-600 hover:from-sky-500 hover:to-cyan-400 text-white font-extrabold text-lg sm:text-xl shadow-2xl shadow-sky-500/30 ring-4 ring-sky-400/20 pln-btn-sheen pln-card-hover active:scale-[0.98]"
+                                href={checkInHref}
+                                className="group w-full sm:w-auto inline-flex items-center justify-center gap-3.5 px-10 py-5 rounded-2xl bg-gradient-to-r from-[#125D72] via-[#14A2BA] to-[#125D72] hover:from-[#14A2BA] hover:to-[#125D72] text-white font-extrabold text-lg sm:text-xl shadow-xl shadow-[#125D72]/25 dark:shadow-[#14A2BA]/35 ring-4 ring-[#EFE62F]/60 dark:ring-[#14A2BA]/25 pln-btn-sheen pln-card-hover active:scale-[0.98]"
                             >
-                                <PenTool className="w-6 h-6 text-amber-300 transition-transform duration-300 group-hover:-rotate-6" />
+                                <PenTool className="w-6 h-6 text-[#EFE62F] transition-transform duration-300 group-hover:-rotate-6" />
                                 <span>Isi Buku Tamu (Check-In)</span>
-                                <ArrowRight className="w-6 h-6 text-white/80 transition-transform duration-300 group-hover:translate-x-1" />
+                                <ArrowRight className="w-6 h-6 text-[#EFE62F] dark:text-white/90 transition-transform duration-300 group-hover:translate-x-1" />
                             </Link>
 
                             {!hasActiveBadge && (
                                 <button
                                     type="button"
                                     onClick={() => setIsFindBadgeOpen(true)}
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-sky-950/70 hover:bg-sky-900/80 border border-sky-700/60 hover:border-sky-500/70 text-sky-200 hover:text-white text-xs sm:text-sm font-semibold pln-card-hover active:scale-95"
+                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#E7F6F9] hover:bg-[#EFE62F]/40 dark:bg-[#0B3543]/85 dark:hover:bg-[#125D72] border border-[#14A2BA]/40 hover:border-[#125D72]/40 dark:hover:border-[#14A2BA]/80 text-[#125D72] dark:text-[#E7F6F9] dark:hover:text-white text-xs sm:text-sm font-bold pln-card-hover active:scale-95"
                                 >
-                                    <TicketIcon className="w-4 h-4 text-brand-400" />
+                                    <TicketIcon className="w-4 h-4 text-[#14A2BA] dark:text-[#EFE62F]" />
                                     <span>Sudah Registrasi? Buka E-Badge Saya</span>
                                 </button>
                             )}
                         </PageReveal>
 
                         {/* Security & Integrity Note */}
-                        <PageReveal delay={460} className="flex items-center justify-center gap-2 text-xs text-sky-300/70 pt-2">
-                            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                        <PageReveal delay={460} className="flex items-center justify-center gap-2 text-xs text-zinc-500 dark:text-[#E7F6F9]/70 pt-2">
+                            <ShieldCheck className="w-4 h-4 text-[#14A2BA]" />
                             <span>Pencatatan Tamu Resmi & Terverifikasi Tanda Tangan Digital</span>
                         </PageReveal>
 
@@ -194,7 +260,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
                 </main>
 
                 {/* Footer */}
-                <footer className="relative z-10 border-t border-sky-950 bg-[#040e1a]/90 px-6 py-4 text-center text-xs text-sky-400/70">
+                <footer className="relative z-10 border-t border-[#D9D9D9] dark:border-[#125D72]/50 bg-[#E7F6F9]/60 dark:bg-[#061E27]/95 px-6 py-4 text-center text-xs text-zinc-600 dark:text-[#E7F6F9]/70">
                     <p>
                         © {new Date().getFullYear()} PT PLN (Persero) UPT Manado — Sistem Buku Tamu Digital • Listrik untuk Kehidupan yang Lebih Baik
                     </p>
@@ -204,6 +270,7 @@ export default function Welcome({ auth, setting }: PageProps<WelcomeProps>) {
             <FindBadgeModal
                 isOpen={isFindBadgeOpen}
                 onClose={() => setIsFindBadgeOpen(false)}
+                location={location}
             />
         </>
     );

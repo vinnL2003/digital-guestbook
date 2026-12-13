@@ -163,27 +163,27 @@ export default function SecurityInductionModal({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-[#071526] border border-sky-800/80 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="bg-[#0B3543] border border-[#14A2BA]/40 rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
 
                 {/* ======================================================== */}
                 {/* MODAL HEADER: BRAND IDENTITY & MODE SWITCHER             */}
                 {/* ======================================================== */}
-                <div className="p-4 sm:p-5 border-b border-sky-900/80 bg-[#06111f] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 sm:p-5 border-b border-[#125D72] bg-[#072530] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0 shadow-lg shadow-amber-500/10">
-                            <ShieldCheck className="w-5 h-5 text-amber-400" />
+                        <div className="w-10 h-10 rounded-2xl bg-[#EFE62F]/15 border border-[#EFE62F]/40 flex items-center justify-center text-[#EFE62F] flex-shrink-0 shadow-lg shadow-[#EFE62F]/10">
+                            <ShieldCheck className="w-5 h-5 text-[#EFE62F]" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/30">
-                                    <Zap className="w-3 h-3 text-amber-400" />
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#EFE62F] uppercase tracking-wider bg-[#EFE62F]/10 px-2 py-0.5 rounded-full border border-[#EFE62F]/30">
+                                    <Zap className="w-3 h-3 text-[#EFE62F]" />
                                     <span>Sistem Manajemen Pengamanan (SMP)</span>
                                 </span>
                             </div>
                             <h3 className="text-sm sm:text-base font-extrabold text-white leading-tight mt-1">
                                 {settingTitle || 'Security Induction PT PLN (Persero) UPT Manado'}
                             </h3>
-                            <p className="text-[11px] text-sky-300/70">
+                            <p className="text-[11px] text-[#E7F6F9]/75">
                                 Wilayah Kerja PT PLN (Persero) Unit Pelaksana Transmisi Manado
                             </p>
                         </div>
@@ -401,27 +401,27 @@ export default function SecurityInductionModal({
                     </p>
 
                     <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-[#125D72] text-xs font-semibold text-[#E7F6F9] hover:text-white hover:bg-[#125D72]/50 transition-colors cursor-pointer"
+                    >
+                        Tutup
+                    </button>
+
+                    {onAgree && (
                         <button
                             type="button"
-                            onClick={onClose}
-                            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-sky-800 text-xs font-semibold text-sky-300 hover:text-white hover:bg-sky-950 transition-colors cursor-pointer"
+                            onClick={() => {
+                                onAgree();
+                                onClose();
+                            }}
+                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#125D72] via-[#14A2BA] to-[#125D72] hover:from-[#14A2BA] hover:to-[#13889E] text-white text-xs font-bold transition-all shadow-lg shadow-[#14A2BA]/25 ring-1 ring-[#14A2BA]/40 cursor-pointer"
                         >
-                            Tutup
+                            <CheckCircle2 className="w-4 h-4 text-[#EFE62F]" />
+                            <span>Saya Paham & Setuju</span>
                         </button>
-
-                        {onAgree && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    onAgree();
-                                    onClose();
-                                }}
-                                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 via-sky-500 to-brand-600 hover:from-brand-500 hover:to-sky-400 text-white text-xs font-bold transition-all shadow-lg shadow-sky-500/25 ring-1 ring-sky-400/40 cursor-pointer"
-                            >
-                                <CheckCircle2 className="w-4 h-4" />
-                                <span>Saya Paham & Setuju</span>
-                            </button>
-                        )}
+                    )}
                     </div>
                 </div>
 

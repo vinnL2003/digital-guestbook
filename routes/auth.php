@@ -11,16 +11,22 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
+// Login terisolasi per portal (Kantor Induk UPT, Master Admin) tanpa middleware 'guest' global
+// agar sesi kantor lain tidak langsung diarahkan ke dasbor yang salah.
+Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    ->name('login');
+Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+Route::get('master/login', [AuthenticatedSessionController::class, 'createMaster'])
+    ->name('master.login');
+Route::post('master/login', [AuthenticatedSessionController::class, 'storeMaster'])
+    ->name('master.login.store');
+
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store']);
-
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
-        ->name('login');
-
-    Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');

@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Division;
+use App\Models\OfficeLocation;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class GuestBookTest extends TestCase
@@ -460,5 +462,329 @@ class GuestBookTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('query');
+    }
+
+    public function test_substation_guest_can_check_in_and_dashboard_is_strictly_isolated(): void
+    {
+        $headOffice = OfficeLocation::headOffice();
+        $headDivision = Division::create([
+            'office_location_id' => $headOffice->id,
+            'division_name' => 'Bagian Perencanaan UPT',
+            'is_active' => true,
+        ]);
+
+        $giTeling = OfficeLocation::create([
+            'name' => 'Gardu Induk Teling',
+            'slug' => 'teling',
+            'is_head_office' => false,
+            'is_active' => true,
+        ]);
+
+        $giDivision = Division::create([
+            'office_location_id' => $giTeling->id,
+            'division_name' => 'Ruang Kontrol GI Teling',
+            'is_active' => true,
+        ]);
+
+        $response = $this->post(route('guest.gi.check-in.store', $giTeling->slug), [
+            'visitor_name' => 'Teknisi Lapangan',
+            'institution' => 'PT Mitra Energi',
+            'phone_number' => '081122334455',
+            'division_id' => $giDivision->id,
+            'visit_zone' => 'kuning',
+            'visitor_count' => 1,
+            'purpose' => 'Pemeliharaan PMT',
+            'signature_base64' => 'data:image/png;base64,' . str_repeat('A', 60),
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('visits', [
+            'visitor_name' => 'Teknisi Lapangan',
+            'office_location_id' => $giTeling->id,
+            'division_id' => $giDivision->id,
+        ]);
+
+        $giVisit = Visit::where('visitor_name', 'Teknisi Lapangan')->firstOrFail();
+
+        $headVisit = Visit::create([
+            'office_location_id' => $headOffice->id,
+            'ticket_code' => 'VST-HEAD01',
+            'visitor_name' => 'Tamu Kantor Induk',
+            'institution' => 'Vendor Pusat',
+            'phone_number' => '081200001111',
+            'division_id' => $headDivision->id,
+            'visit_zone' => 'biru',
+            'visitor_count' => 1,
+            'purpose' => 'Rapat evaluasi',
+            'signature_base64' => 'data:image/png;base64,test',
+            'status' => 'checked_in',
+            'check_in_time' => now(),
+        ]);
+
+        $headAdmin = User::factory()->create([
+            'office_location_id' => $headOffice->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $giAdmin = User::factory()->create([
+            'office_location_id' => $giTeling->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $masterAdmin = User::factory()->create([
+            'office_location_id' => null,
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        // Admin GI Teling & Admin Kantor UPT tidak bisa mengakses Master Gardu Induk maupun check-out tamu kantor lain
+        $this->actingAs($giAdmin)->get(route('admin.locations.index'))->assertStatus(403);
+        $this->actingAs($headAdmin)->get(route('admin.locations.index'))->assertStatus(403);
+        $this->actingAs($giAdmin)->post(route('visits.checkout', $headVisit->id))->assertStatus(403);
+
+        // Admin Kantor Induk tidak bisa check-out tamu GI Teling
+        $this->actingAs($headAdmin)->post(route('visits.checkout', $giVisit->id))->assertStatus(403);
+
+        // Admin Master (super_admin) bisa mengakses Master Kantor & Gardu Induk
+        $this->actingAs($masterAdmin)->get(route('admin.locations.index'))->assertOk();
+    }
+
+    public function test_isolated_login_portals_and_cross_office_session_switching(): void
+    {
+        $headOffice = OfficeLocation::headOffice();
+        $giTeling = OfficeLocation::create([
+            'name' => 'Gardu Induk Teling',
+            'slug' => 'teling',
+            'is_head_office' => false,
+            'is_active' => true,
+        ]);
+
+        $headAdmin = User::factory()->create([
+            'office_location_id' => $headOffice->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $giAdmin = User::factory()->create([
+            'office_location_id' => $giTeling->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $masterAdmin = User::factory()->create([
+            'office_location_id' => null,
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        // Saat Kantor UPT sudah login, membuka /gi/teling/login tetap menampilkan halaman login GI Teling (tidak redirect ke dasbor UPT)
+        $this->actingAs($headAdmin)
+            ->get(route('gi.login', $giTeling->slug))
+            ->assertOk();
+
+        // Akun Kantor UPT & Master ditolak di portal login GI Teling
+        $this->post(route('gi.login.store', $giTeling->slug), [
+            'email' => $headAdmin->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->post(route('gi.login.store', $giTeling->slug), [
+            'email' => $masterAdmin->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        // Login menggunakan akun GI Teling di /gi/teling/login berhasil & beralih ke akun GI Teling
+        $this->actingAs($headAdmin)
+            ->post(route('gi.login.store', $giTeling->slug), [
+                'email' => $giAdmin->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($giAdmin);
+
+        // Akun GI Teling ditolak di /login dan /master/login
+        $this->post(route('login'), [
+            'email' => $giAdmin->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->post(route('master.login.store'), [
+            'email' => $giAdmin->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        // Admin Master masuk via /master/login dan diarahkan ke Master Kantor & Gardu Induk
+        $this->post(route('master.login.store'), [
+            'email' => $masterAdmin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.locations.index', absolute: false));
+
+        $this->assertAuthenticatedAs($masterAdmin);
+    }
+
+    public function test_office_admin_can_update_own_office_details_and_gi_creation_requires_admin(): void
+    {
+        $headOffice = OfficeLocation::headOffice();
+        $giTeling = OfficeLocation::create([
+            'name' => 'Gardu Induk Teling',
+            'slug' => 'teling',
+            'is_head_office' => false,
+            'is_active' => true,
+        ]);
+
+        $giAdmin = User::factory()->create([
+            'office_location_id' => $giTeling->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $masterAdmin = User::factory()->create([
+            'office_location_id' => null,
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        // Admin GI dapat mengubah info detail kantornya sendiri
+        $this->actingAs($giAdmin)->post(route('admin.settings.update'), [
+            'name' => 'Gardu Induk 150kV Teling',
+            'address' => 'Jl. Teling Atas No. 10',
+            'contact_phone' => '0431-999888',
+            'welcome_title' => 'Selamat Datang di GI Teling',
+            'welcome_subtitle' => 'Patuhi K3 dan APD wajib.',
+            'announcement_text' => 'Wajib lapor pos security sebelum masuk switchyard.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('office_locations', [
+            'id' => $giTeling->id,
+            'name' => 'Gardu Induk 150kV Teling',
+            'address' => 'Jl. Teling Atas No. 10',
+            'contact_phone' => '0431-999888',
+            'announcement_text' => 'Wajib lapor pos security sebelum masuk switchyard.',
+        ]);
+
+        // Kantor Induk UPT Manado tidak ikut berubah
+        $headOffice->refresh();
+        $this->assertNotEquals('Gardu Induk 150kV Teling', $headOffice->name);
+
+        // Admin Master menambah GI baru TANPA akun admin wajib gagal validasi
+        $this->actingAs($masterAdmin)->post(route('admin.locations.store'), [
+            'name' => 'Gardu Induk Bitung',
+            'slug' => 'bitung',
+            'seed_default_divisions' => true,
+        ])->assertSessionHasErrors(['admin_name', 'admin_email', 'admin_password']);
+
+        // Admin Master menambah GI baru DENGAN akun admin wajib berhasil
+        $this->actingAs($masterAdmin)->post(route('admin.locations.store'), [
+            'name' => 'Gardu Induk Bitung',
+            'slug' => 'bitung',
+            'seed_default_divisions' => true,
+            'admin_name' => 'Admin GI Bitung',
+            'admin_email' => 'admin.bitung@bukutamu.com',
+            'admin_password' => 'password123',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('office_locations', ['slug' => 'bitung']);
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin.bitung@bukutamu.com',
+            'role' => 'admin',
+        ]);
+    }
+
+    public function test_office_logo_upload_welcome_text_and_ultg_options(): void
+    {
+        $giTeling = OfficeLocation::create([
+            'name' => 'Gardu Induk Teling',
+            'slug' => 'teling',
+            'ultg' => 'ULTG Sawangan',
+            'is_head_office' => false,
+            'is_active' => true,
+        ]);
+
+        $giAdmin = User::factory()->create([
+            'office_location_id' => $giTeling->id,
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $masterAdmin = User::factory()->create([
+            'office_location_id' => null,
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        // Admin GI upload logo + ubah kata sambutan halaman pertama
+        $fakeLogo = UploadedFile::fake()->createWithContent(
+            'gi-teling.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#125D72"/></svg>'
+        );
+
+        $this->actingAs($giAdmin)->post(route('admin.settings.update'), [
+            'welcome_title' => 'Selamat Datang di GI Teling',
+            'welcome_subtitle' => 'Silakan lakukan registrasi tamu sebelum masuk.',
+            'logo' => $fakeLogo,
+        ])->assertRedirect();
+
+        $giTeling->refresh();
+        $this->assertNotNull($giTeling->logo_url);
+        $this->assertStringStartsWith('/uploads/office-logos/', $giTeling->logo_url);
+        $this->assertFileExists(public_path(ltrim($giTeling->logo_url, '/')));
+
+        $uploadedPath = $giTeling->logo_url;
+
+        // Reset ke logo default
+        $this->actingAs($giAdmin)->post(route('admin.settings.update'), [
+            'welcome_title' => 'Selamat Datang di GI Teling',
+            'remove_logo' => true,
+        ])->assertRedirect();
+
+        $giTeling->refresh();
+        $this->assertNull($giTeling->logo_url);
+        $this->assertFileDoesNotExist(public_path(ltrim($uploadedPath, '/')));
+
+        // Admin Master tidak bisa memakai ULTG di luar daftar resmi
+        $this->actingAs($masterAdmin)->post(route('admin.locations.store'), [
+            'name' => 'Gardu Induk Test',
+            'slug' => 'test-gi',
+            'ultg' => 'ULTG Tidak Valid',
+            'admin_name' => 'Admin Test',
+            'admin_email' => 'admin.testgi@bukutamu.com',
+            'admin_password' => 'password123',
+        ])->assertSessionHasErrors('ultg');
+
+        // Admin Master tambah GI baru dengan ULTG Lopana + logo
+        $fakeLogo2 = UploadedFile::fake()->createWithContent(
+            'gi-lopana.svg',
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#14A2BA"/></svg>'
+        );
+
+        $this->actingAs($masterAdmin)->post(route('admin.locations.store'), [
+            'name' => 'Gardu Induk Lopana',
+            'slug' => 'lopana',
+            'ultg' => 'ULTG Lopana',
+            'logo' => $fakeLogo2,
+            'admin_name' => 'Admin Lopana',
+            'admin_email' => 'admin.lopana@bukutamu.com',
+            'admin_password' => 'password123',
+        ])->assertRedirect();
+
+        $lopana = OfficeLocation::where('slug', 'lopana')->firstOrFail();
+        $this->assertSame('ULTG Lopana', $lopana->ultg);
+        $this->assertNotNull($lopana->logo_url);
+
+        // Admin Master edit ULTG ke ULTG Kotamobagu
+        $this->actingAs($masterAdmin)->put(route('admin.locations.update', $lopana->id), [
+            'name' => 'Gardu Induk Lopana',
+            'slug' => 'lopana',
+            'ultg' => 'ULTG Kotamobagu',
+        ])->assertRedirect();
+
+        $lopana->refresh();
+        $this->assertSame('ULTG Kotamobagu', $lopana->ultg);
+
+        // Bersihkan file dummy setelah test selesai
+        OfficeLocation::deleteStoredLogo($lopana->logo_url);
     }
 }

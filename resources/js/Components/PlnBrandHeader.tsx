@@ -4,7 +4,8 @@ interface PlnBrandHeaderProps {
     size?: 'sm' | 'md' | 'lg' | 'xl';
     showTitle?: boolean;
     subtitle?: string;
-    variant?: 'dark' | 'light';
+    unitLogoUrl?: string | null;
+    variant?: 'auto' | 'dark' | 'light';
     className?: string;
     direction?: 'row' | 'col';
 }
@@ -13,11 +14,14 @@ export default function PlnBrandHeader({
     size = 'md',
     showTitle = true,
     subtitle = 'Unit Pelaksana Transmisi Manado',
-    variant = 'dark',
+    unitLogoUrl,
+    variant = 'auto',
     className = '',
     direction = 'row',
 }: PlnBrandHeaderProps) {
     const isLight = variant === 'light';
+    const isAuto = variant === 'auto';
+    const resolvedUnitLogo = unitLogoUrl || '/images/Logo_UPT_Manado.png';
 
     const logoSizes = {
         sm: { pln: 'h-7', upt: 'h-6' },
@@ -44,12 +48,16 @@ export default function PlnBrandHeader({
                 />
                 <div
                     className={`h-6 sm:h-7 w-[1.5px] ${
-                        isLight ? 'bg-zinc-300' : 'bg-zinc-700/80'
+                        isAuto
+                            ? 'bg-[#D9D9D9] dark:bg-[#14A2BA]/40'
+                            : isLight
+                                ? 'bg-[#D9D9D9]'
+                                : 'bg-[#14A2BA]/40'
                     }`}
                 />
                 <img
-                    src="/images/Logo_UPT_Manado.png"
-                    alt="Logo PLN UPT Manado"
+                    src={resolvedUnitLogo}
+                    alt={`Logo ${subtitle}`}
                     className={`${logoSizes[size].upt} w-auto object-contain transition-transform duration-200 hover:scale-105`}
                 />
             </div>
@@ -60,7 +68,13 @@ export default function PlnBrandHeader({
                     <h2
                         className={`font-black tracking-tight leading-tight truncate ${
                             textSizes[size].title
-                        } ${isLight ? 'text-zinc-900' : 'text-white'}`}
+                        } ${
+                            isAuto
+                                ? 'text-[#125D72] dark:text-white'
+                                : isLight
+                                    ? 'text-zinc-900'
+                                    : 'text-white'
+                        }`}
                     >
                         PT PLN (Persero)
                     </h2>
@@ -68,9 +82,11 @@ export default function PlnBrandHeader({
                         className={`font-semibold tracking-wide truncate ${
                             textSizes[size].sub
                         } ${
-                            isLight
-                                ? 'text-sky-700'
-                                : 'text-brand-400 font-medium'
+                            isAuto
+                                ? 'text-[#14A2BA] dark:text-[#E7F6F9]/85'
+                                : isLight
+                                    ? 'text-[#125D72]'
+                                    : 'text-[#E7F6F9]/85 font-medium'
                         }`}
                     >
                         {subtitle}

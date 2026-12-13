@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
-import { PageProps, SiteSetting } from '@/types';
+import { OfficeLocation, PageProps, SiteSetting } from '@/types';
 import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react';
 import jsPDF from 'jspdf';
 import { renderQrPosterCanvas } from '@/lib/qrPosterRenderer';
@@ -18,12 +18,18 @@ import {
 
 interface QrPosterProps {
     setting: SiteSetting;
+    location?: OfficeLocation;
     defaultCheckInUrl: string;
     defaultCheckOutUrl?: string;
     defaultWelcomeUrl: string;
 }
 
-export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultCheckOutUrl, defaultWelcomeUrl }: PageProps<QrPosterProps>) {
+export default function QrPoster({ auth, setting, location, defaultCheckInUrl, defaultCheckOutUrl, defaultWelcomeUrl }: PageProps<QrPosterProps>) {
+    const isSubstation = Boolean(location && !location.is_head_office);
+    const posterSubtitle = isSubstation && location
+        ? `${location.name.toUpperCase()} • ${(location.ultg || 'UPT MANADO').toUpperCase()}`
+        : 'UNIT PELAKSANA TRANSMISI MANADO';
+    const fileSuffix = isSubstation && location ? location.slug : 'PLN-UPT-Manado';
     const [targetType, setTargetType] = useState<'check-in' | 'check-out' | 'welcome'>('check-in');
     const [customUrl, setCustomUrl] = useState<string>(defaultCheckInUrl);
     const [copied, setCopied] = useState<boolean>(false);
@@ -62,11 +68,13 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                 qrCanvas,
                 targetType,
                 customUrl,
+                subtitleText: posterSubtitle,
+                unitLogoUrl: location?.logo_url,
             });
             const pngUrl = posterCanvas.toDataURL('image/png');
             const downloadLink = document.createElement('a');
             downloadLink.href = pngUrl;
-            downloadLink.download = `Poster-QR-${targetType}-PLN-UPT-Manado.png`;
+            downloadLink.download = `Poster-QR-${targetType}-${fileSuffix}.png`;
             document.body.appendChild(downloadLink);
             downloadLink.click();
             document.body.removeChild(downloadLink);
@@ -86,6 +94,8 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                 qrCanvas,
                 targetType,
                 customUrl,
+                subtitleText: posterSubtitle,
+                unitLogoUrl: location?.logo_url,
             });
             const imgData = posterCanvas.toDataURL('image/png');
 
@@ -114,7 +124,7 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
             const offsetY = (pageH - drawH) / 2;
 
             doc.addImage(imgData, 'PNG', offsetX, offsetY, drawW, drawH);
-            doc.save(`Poster-QR-${targetType}-PLN-UPT-Manado.pdf`);
+            doc.save(`Poster-QR-${targetType}-${fileSuffix}.pdf`);
         } finally {
             setIsExporting(null);
         }
@@ -295,21 +305,21 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                         id="printable-qr-poster"
                         className="w-full max-w-xl bg-white text-zinc-900 rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-zinc-900/10 print:border-2 print:border-zinc-200 print:shadow-none print:max-w-[180mm] print:mx-auto print:w-full print:rounded-3xl print:p-8 break-inside-avoid relative overflow-hidden"
                     >
-                        {/* Top Decorative Border Banner (PLN Official Colors) */}
-                        <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-r from-[#0099D8] via-[#FFD500] to-[#E31B23]" />
+                        {/* Top Decorative Border Banner (PLN Palette Colors) */}
+                        <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-r from-[#125D72] via-[#14A2BA] to-[#EFE62F]" />
 
                         {/* Poster Header with Dual Logos */}
-                        <div className="text-center space-y-3 pb-6 border-b-2 border-dashed border-zinc-200">
+                        <div className="text-center space-y-3 pb-6 border-b-2 border-dashed border-[#D9D9D9]">
                             <div className="flex items-center justify-center gap-4 mx-auto mb-2">
                                 <img
                                     src="/images/Logo_PLN.png"
                                     alt="Logo PLN"
                                     className="h-14 w-auto object-contain drop-shadow-sm"
                                 />
-                                <div className="h-10 w-[2px] bg-zinc-300" />
+                                <div className="h-10 w-[2px] bg-[#D9D9D9]" />
                                 <img
-                                    src="/images/Logo_UPT_Manado.png"
-                                    alt="Logo UPT Manado"
+                                    src={location?.logo_url || '/images/Logo_UPT_Manado.png'}
+                                    alt={`Logo ${location?.name || 'UPT Manado'}`}
                                     className="h-12 w-auto object-contain drop-shadow-sm"
                                 />
                             </div>
@@ -318,12 +328,12 @@ export default function QrPoster({ auth, setting, defaultCheckInUrl, defaultChec
                                 <h1 className="text-xl sm:text-2xl font-black text-zinc-900 uppercase tracking-tight">
                                     PT PLN (PERSERO)
                                 </h1>
-                                <p className="text-sm font-extrabold text-[#0099D8] tracking-wider uppercase">
-                                    UNIT PELAKSANA TRANSMISI MANADO
+                                <p className="text-sm font-extrabold text-[#125D72] tracking-wider uppercase">
+                                    {posterSubtitle}
                                 </p>
                             </div>
 
-                            <div className="inline-block px-3.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold uppercase tracking-widest">
+                            <div className="inline-block px-3.5 py-1 rounded-full bg-[#E7F6F9] border border-[#14A2BA]/50 text-[#125D72] text-xs font-bold uppercase tracking-widest">
                                 Sistem Buku Tamu Digital
                             </div>
                         </div>

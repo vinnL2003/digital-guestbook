@@ -10,14 +10,21 @@ export interface SavedBadge {
     saved_at: number;
 }
 
-const STORAGE_KEY = 'pln_upt_manado_active_badge';
+const BASE_STORAGE_KEY = 'pln_upt_manado_active_badge';
 const CHECKED_IN_TTL_MS = 24 * 60 * 60 * 1000; // 24 jam
 const CHECKED_OUT_TTL_MS = 6 * 60 * 60 * 1000; // 6 jam
+
+function getStorageKey(locationSlug?: string | null): string {
+    if (!locationSlug || locationSlug === 'upt-manado') {
+        return BASE_STORAGE_KEY;
+    }
+    return `pln_gi_${locationSlug}_active_badge`;
+}
 
 /**
  * Simpan informasi E-Badge aktif ke localStorage browser perangkat tamu.
  */
-export function saveActiveBadge(visit: Visit): void {
+export function saveActiveBadge(visit: Visit, locationSlug?: string | null): void {
     try {
         if (typeof window === 'undefined' || !window.localStorage) return;
 
@@ -31,7 +38,8 @@ export function saveActiveBadge(visit: Visit): void {
             saved_at: Date.now(),
         };
 
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const resolvedSlug = locationSlug ?? visit.office_location?.slug ?? null;
+        window.localStorage.setItem(getStorageKey(resolvedSlug), JSON.stringify(payload));
     } catch {
         // Abaikan jika browser memblokir localStorage (misal mode Private/Incognito ketat)
     }
@@ -40,16 +48,17 @@ export function saveActiveBadge(visit: Visit): void {
 /**
  * Ambil E-Badge tersimpan di perangkat jika masih dalam masa aktif.
  */
-export function getActiveBadge(): SavedBadge | null {
+export function getActiveBadge(locationSlug?: string | null): SavedBadge | null {
     try {
         if (typeof window === 'undefined' || !window.localStorage) return null;
 
-        const raw = window.localStorage.getItem(STORAGE_KEY);
+        const key = getStorageKey(locationSlug);
+        const raw = window.localStorage.getItem(key);
         if (!raw) return null;
 
         const parsed = JSON.parse(raw) as SavedBadge;
         if (!parsed || !parsed.ticket_code || !parsed.saved_at) {
-            clearActiveBadge();
+            clearActiveBadge(locationSlug);
             return null;
         }
 
@@ -57,7 +66,7 @@ export function getActiveBadge(): SavedBadge | null {
         const maxAge = parsed.status === 'checked_out' ? CHECKED_OUT_TTL_MS : CHECKED_IN_TTL_MS;
 
         if (age > maxAge) {
-            clearActiveBadge();
+            clearActiveBadge(locationSlug);
             return null;
         }
 
@@ -70,10 +79,10 @@ export function getActiveBadge(): SavedBadge | null {
 /**
  * Hapus pengingat E-Badge dari perangkat.
  */
-export function clearActiveBadge(): void {
+export function clearActiveBadge(locationSlug?: string | null): void {
     try {
         if (typeof window === 'undefined' || !window.localStorage) return;
-        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(getStorageKey(locationSlug));
     } catch {
         // Ignore
     }

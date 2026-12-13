@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, router } from '@inertiajs/react';
-import { Division, PageProps } from '@/types';
+import { Division, OfficeLocation, PageProps } from '@/types';
 import { 
     Building2, 
     Plus, 
@@ -18,9 +18,10 @@ import {
 
 interface DivisionsProps {
     divisions: Division[];
+    location?: OfficeLocation;
 }
 
-export default function Divisions({ auth, divisions }: PageProps<DivisionsProps>) {
+export default function Divisions({ auth, divisions, location }: PageProps<DivisionsProps>) {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [editingDivision, setEditingDivision] = useState<Division | null>(null);
 
@@ -88,10 +89,10 @@ export default function Divisions({ auth, divisions }: PageProps<DivisionsProps>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
-                            Master Data Divisi & Pejabat Tujuan
+                            Master Data Divisi & Pejabat Tujuan {location && !location.is_head_office ? `— ${location.name}` : ''}
                         </h2>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                            Kelola daftar unit kerja, ruangan, dan penanggung jawab yang tampil pada form tamu lobi.
+                            Kelola daftar unit kerja, ruangan, dan penanggung jawab pada formulir tamu {location ? location.name : 'UPT Manado'}.
                         </p>
                     </div>
 

@@ -3,10 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Division;
+use App\Models\OfficeLocation;
 use App\Models\SiteSetting;
 use App\Models\User;
-use App\Models\Visit;
-use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,10 +16,25 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Admin and Operator Users
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@bukutamu.com'],
+        // 0. Lokasi Kantor Induk & Akun Admin Master
+        $headOffice = OfficeLocation::headOffice();
+
+        User::firstOrCreate(
+            ['email' => 'master@bukutamu.com'],
             [
+                'office_location_id' => null,
+                'name' => 'Administrator Master',
+                'password' => Hash::make('password'),
+                'role' => 'super_admin',
+                'is_active' => true,
+            ]
+        );
+
+        // 1. Admin and Operator Users (Kantor Induk)
+        User::firstOrCreate(
+            ['email' => 'admin@pln.co.id'],
+            [
+                'office_location_id' => $headOffice->id,
                 'name' => 'Administrator Utama',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
@@ -28,9 +42,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $operator = User::firstOrCreate(
+        User::firstOrCreate(
             ['email' => 'operator@bukutamu.com'],
             [
+                'office_location_id' => $headOffice->id,
                 'name' => 'Resepsionis Lobi',
                 'password' => Hash::make('password'),
                 'role' => 'operator',
@@ -38,48 +53,42 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Divisions PT PLN (Persero) UPT Manado
+        // 2. Divisions Kantor Induk UPT Manado (7 Divisi Resmi)
         $divisions = [
             [
-                'division_name' => 'Bagian Operasi & Pemeliharaan Sistem Transmisi',
-                'pic_name' => 'Bpk. Royke Rumengan',
-                'room_location' => 'Lantai 2, Ruang O&P Transmisi',
+                'division_name' => 'Bagian Pelaksana & Pengadaan',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
-                'division_name' => 'Bagian Konstruksi & Jaringan Transmisi',
-                'pic_name' => 'Bpk. Christian Wowor',
-                'room_location' => 'Lantai 2, Ruang Konstruksi',
-                'is_active' => true,
-            ],
-            [
-                'division_name' => 'Bagian PDKB (Pekerjaan Dalam Keadaan Bertegangan)',
-                'pic_name' => 'Bpk. Franky Kalalo',
-                'room_location' => 'Gedung Workshop PDKB',
+                'division_name' => 'Bagian Konstruksi & Penyaluran',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
                 'division_name' => 'Bagian K3L & Keamanan (Keselamatan, Kesehatan Kerja & Lingkungan)',
-                'pic_name' => 'Ibu Meiske Pongoh',
-                'room_location' => 'Lantai 1, Ruang K3L & Kam',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
-                'division_name' => 'Bagian Keuangan, Komunikasi & Umum',
-                'pic_name' => 'Ibu Grace Sumual',
-                'room_location' => 'Lantai 1, Sayap Timur',
+                'division_name' => 'Bagian Keuangan & Umum',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
-                'division_name' => 'Bagian Perencanaan & Evaluasi Sistem',
-                'pic_name' => 'Bpk. David Rondonuwu',
-                'room_location' => 'Lantai 2, Ruang Rendalev',
+                'division_name' => 'Bagian Perencanaan & Evaluasi',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
                 'division_name' => 'Ruang Manajer UPT Manado',
-                'pic_name' => 'Manajer UPT Manado',
-                'room_location' => 'Lantai 2, Ruang Eksekutif',
+                'pic_name' => null,
+                'room_location' => null,
                 'is_active' => true,
             ],
             [
@@ -91,50 +100,57 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($divisions as $divData) {
-            Division::firstOrCreate(
-                ['division_name' => $divData['division_name']],
-                $divData
+            Division::updateOrCreate(
+                [
+                    'office_location_id' => $headOffice->id,
+                    'division_name' => $divData['division_name'],
+                ],
+                array_merge($divData, ['office_location_id' => $headOffice->id])
             );
         }
 
+        // Contoh Gardu Induk: Gardu Induk Teling
+        $teling = OfficeLocation::updateOrCreate(
+            ['slug' => 'teling'],
+            [
+                'name' => 'Gardu Induk Teling',
+                'address' => 'Jl. Tololiu Supit, Tingkulu, Kec. Wanea, Kota Manado, Sulawesi Utara',
+                'welcome_title' => 'Buku Tamu Digital Gardu Induk Teling',
+                'welcome_subtitle' => 'Silakan isi registrasi kunjungan dan patuhi prosedur keselamatan kerja (K3) sebelum memasuki area Gardu Induk Teling.',
+                'is_head_office' => false,
+                'is_active' => true,
+            ]
+        );
+
+        OfficeLocation::seedDefaultDivisionsFor($teling);
+
+        User::firstOrCreate(
+            ['email' => 'admin.teling@bukutamu.com'],
+            [
+                'office_location_id' => $teling->id,
+                'name' => 'Admin GI Teling',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'is_active' => true,
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'operator.teling@bukutamu.com'],
+            [
+                'office_location_id' => $teling->id,
+                'name' => 'Operator GI Teling',
+                'password' => Hash::make('password'),
+                'role' => 'operator',
+                'is_active' => true,
+            ]
+        );
+
         // 3. Site Settings
-        SiteSetting::current();
-
-        // 4. Sample Visits
-        $sampleSignature = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAAAyCAYAAACqNX6+AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAE4SURBVHgB7dKxDcIwFEXRfxo2YCMmoxfKDAgFCgtQZglGgAokUuQoInmKnq5wjnR1dd8+5/t7vN/fNf88r7f78/x5r+vn3VfXfdfYp9/63+3x/vQ1f4a9b/6c6/Z1rZ0b3uN4r/3/H/e817j19/d63c9rfL29177e0/f6r3G99y/f6z/jvf7r3/u8t2vv3v3/rv2807f3/jG/9+3f+3rf3vf6t7/3eXv93699j/f9/rfv9Z/xXv91e5/3fv8Y977e77/7vO/3f1/v9b69b+/r16/rvfa1vr1v7+vX/f/t3/3/r/3/r//t3v333v+7e/ee3937vvd+/rv3e+9//d/X3/vv/3f/37/rN87f/dfvf/v3v/t7v6/7/d/f+6/3r/7X633r/79/f15r/2/fr2vf67Xev/f/31/39/Wfvtbfftf/v/fr+vdv99/ff/dfw8g8d3R+ZzEAAAABJRU5ErkJggg==';
-
-        $firstDivision = Division::first();
-
-        Visit::firstOrCreate(
-            ['ticket_code' => 'VST-849201'],
-            [
-                'visitor_name' => 'Ahmad Fauzi',
-                'institution' => 'PT Solusi Teknologi Nusantara',
-                'phone_number' => '081234567890',
-                'division_id' => $firstDivision ? $firstDivision->id : 1,
-                'visitor_count' => 2,
-                'purpose' => 'Koordinasi teknis integrasi sistem server dan jaringan.',
-                'signature_base64' => $sampleSignature,
-                'status' => 'checked_in',
-                'check_in_time' => Carbon::now()->subHours(2),
-            ]
-        );
-
-        Visit::firstOrCreate(
-            ['ticket_code' => 'VST-192842'],
-            [
-                'visitor_name' => 'Siti Nurhaliza',
-                'institution' => 'Universitas Indonesia',
-                'phone_number' => '085678901234',
-                'division_id' => $firstDivision ? $firstDivision->id : 1,
-                'visitor_count' => 1,
-                'purpose' => 'Pengajuan surat permohonan data penelitian magang.',
-                'signature_base64' => $sampleSignature,
-                'status' => 'checked_out',
-                'check_in_time' => Carbon::now()->subHours(4),
-                'check_out_time' => Carbon::now()->subHours(1),
-                'checked_out_by' => $operator->id,
-            ]
-        );
+        SiteSetting::current()->update([
+            'organization_name' => 'Kantor Induk UPT Manado',
+            'welcome_title' => 'Buku Tamu Digital UPT Manado',
+            'welcome_subtitle' => 'Silakan isi registrasi kunjungan sebelum memasuki area kerja kantor induk PT PLN (Persero) UPT Manado.',
+        ]);
     }
 }

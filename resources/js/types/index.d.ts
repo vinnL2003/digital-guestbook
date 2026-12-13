@@ -1,15 +1,40 @@
-export interface User {
+export interface OfficeLocation {
     id: number;
     name: string;
-    email: string;
-    role: 'admin' | 'operator';
+    slug: string;
+    ultg?: string | null;
+    address?: string | null;
+    contact_phone?: string | null;
+    welcome_title?: string | null;
+    welcome_subtitle?: string | null;
+    announcement_text?: string | null;
+    logo_url?: string | null;
+    is_head_office: boolean;
     is_active: boolean;
+    users_count?: number;
+    divisions_count?: number;
+    visits_count?: number;
+    active_visits_count?: number;
+    users?: User[];
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface User {
+    id: number;
+    office_location_id?: number | null;
+    name: string;
+    email: string;
+    role: 'super_admin' | 'admin' | 'operator';
+    is_active: boolean;
+    office_location?: OfficeLocation | null;
     email_verified_at?: string;
     created_at?: string;
 }
 
 export interface Division {
     id: number;
+    office_location_id?: number | null;
     division_name: string;
     pic_name?: string | null;
     room_location?: string | null;
@@ -31,6 +56,8 @@ export type VisitZone = 'merah' | 'kuning' | 'biru' | 'hijau';
 
 export interface Visit {
     id: number;
+    office_location_id?: number | null;
+    office_location?: OfficeLocation | null;
     ticket_code: string;
     visitor_name: string;
     institution: string;

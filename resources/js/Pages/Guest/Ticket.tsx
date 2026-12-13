@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Head, Link } from '@inertiajs/react';
-import { SiteSetting, Visit } from '@/types';
+import { OfficeLocation, SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
 import { saveActiveBadge } from '@/lib/activeBadge';
 import confetti from 'canvas-confetti';
@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import PageReveal from '@/Components/PageReveal';
+import { ThemeToggleButton } from '@/lib/theme';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { ShineBorder } from '@/components/ui/shine-border-02';
@@ -38,16 +39,26 @@ import { Button } from '@/components/ui/button';
 interface TicketProps {
     visit: Visit;
     setting: SiteSetting;
+    location?: OfficeLocation;
 }
 
-export default function Ticket({ visit, setting }: TicketProps) {
+export default function Ticket({ visit, setting, location }: TicketProps) {
+    const resolvedLocation = location ?? visit.office_location;
+    const isSubstation = Boolean(resolvedLocation && !resolvedLocation.is_head_office);
+    const locationTitle = isSubstation && resolvedLocation ? resolvedLocation.name : 'PT PLN (Persero) UPT Manado';
+    const headerSubtitle = isSubstation && resolvedLocation ? `${resolvedLocation.name} • ${resolvedLocation.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const welcomeHref = isSubstation && resolvedLocation ? route('guest.gi.welcome', resolvedLocation.slug) : route('guest.welcome');
+    const checkOutHref = isSubstation && resolvedLocation
+        ? route('guest.gi.check-out', { slug: resolvedLocation.slug, ticket: visit.ticket_code })
+        : route('guest.check-out', { ticket: visit.ticket_code });
+
     const ticketRef = useRef<HTMLDivElement | null>(null);
     const zoneTheme = getVisitZone(visit.visit_zone);
 
     // Simpan otomatis E-Badge ke perangkat tamu agar tidak hilang saat browser tertutup
     useEffect(() => {
-        saveActiveBadge(visit);
-    }, [visit.ticket_code, visit.status, visit.visit_zone]);
+        saveActiveBadge(visit, resolvedLocation?.slug ?? null);
+    }, [visit.ticket_code, visit.status, visit.visit_zone, resolvedLocation?.slug]);
 
     // Fire confetti slightly after initial paint so badge animation stays silky smooth
     useEffect(() => {
@@ -95,10 +106,15 @@ export default function Ticket({ visit, setting }: TicketProps) {
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(10.5);
         doc.setFont('helvetica', 'bold');
-        doc.text('PT PLN (PERSERO) UPT MANADO', 52.5, 8.5, { align: 'center' });
+        doc.text(isSubstation && resolvedLocation ? resolvedLocation.name.toUpperCase() : 'PT PLN (PERSERO) UPT MANADO', 52.5, 8.5, { align: 'center' });
         doc.setFontSize(7.5);
         doc.setFont('helvetica', 'normal');
-        doc.text(`E-BADGE RESMI • ${zoneTheme.shortLabel.toUpperCase()}`, 52.5, 13.5, { align: 'center' });
+        doc.text(
+            isSubstation ? `PT PLN (PERSERO) UPT MANADO • ${zoneTheme.shortLabel.toUpperCase()}` : `E-BADGE RESMI • ${zoneTheme.shortLabel.toUpperCase()}`,
+            52.5,
+            13.5,
+            { align: 'center' }
+        );
 
         // Ticket Code Box
         doc.setFillColor(243, 248, 252);
@@ -216,16 +232,21 @@ export default function Ticket({ visit, setting }: TicketProps) {
 
     return (
         <>
-            <Head title={`E-Badge Tamu: ${visit.ticket_code} - ${setting.organization_name}`} />
+            <Head title={`E-Badge Tamu: ${visit.ticket_code} - ${locationTitle}`} />
 
-            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#061423] text-zinc-100 flex flex-col relative selection:bg-brand-500 selection:text-white pb-20">
+            <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white pb-20 transition-colors duration-300">
+                {/* PLN Palette Top Gradient Ribbon */}
+                <div className="print:hidden h-1.5 w-full pln-ribbon-flow relative z-20" />
+
                 {/* Background Effects (Strictly clipped inside container) */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    <div className="absolute inset-0 bg-gradient-to-b from-[#D7F0F6] via-[#E7F6F9] to-white/80 dark:opacity-0" />
+
                     {/* Dot background */}
                     <div
-                        className="absolute inset-0 opacity-15"
+                        className="absolute inset-0 opacity-45 dark:opacity-20"
                         style={{
-                            backgroundImage: `radial-gradient(rgba(56, 189, 248, 0.3) 1px, transparent 1px)`,
+                            backgroundImage: `radial-gradient(rgba(18, 93, 114, 0.35) 1px, transparent 1px)`,
                             backgroundSize: '24px 24px',
                         }}
                     />
@@ -236,22 +257,26 @@ export default function Ticket({ visit, setting }: TicketProps) {
                 </div>
 
                 {/* Header (hidden during print) */}
-                <header className="print:hidden animate-pln-header-down relative z-10 border-b border-sky-900/40 bg-[#061423]/90 backdrop-blur-md px-3.5 sm:px-6 py-3">
+                <header className="print:hidden animate-pln-header-down relative z-10 border-b-2 border-[#14A2BA]/30 dark:border-[#14A2BA]/25 bg-white/95 dark:bg-[#082732]/90 backdrop-blur-md px-3.5 sm:px-6 py-3 shadow-sm">
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
                         <Link
-                            href={route('guest.welcome')}
-                            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-sky-200 hover:text-white transition-all active:scale-95 py-2 px-2.5 sm:px-3 rounded-xl hover:bg-sky-950/60 border border-sky-900/50 shrink-0"
+                            href={welcomeHref}
+                            className="inline-flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold text-[#125D72] dark:text-[#E7F6F9] hover:text-[#14A2BA] dark:hover:text-white transition-all active:scale-95 py-2 px-2.5 sm:px-3 rounded-xl bg-[#E7F6F9]/70 hover:bg-[#E7F6F9] dark:bg-transparent dark:hover:bg-[#125D72]/60 border border-[#D9D9D9] dark:border-[#125D72] shrink-0"
                         >
                             <ArrowLeft className="w-4 h-4 shrink-0" />
                             <span>Kembali<span className="hidden sm:inline"> ke Halaman Depan</span></span>
                         </Link>
 
-                        <PlnBrandHeader
-                            size="sm"
-                            showTitle={true}
-                            subtitle="Unit Pelaksana Transmisi Manado"
-                            variant="dark"
-                        />
+                        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                            <PlnBrandHeader
+                                size="sm"
+                                showTitle={true}
+                                subtitle={headerSubtitle}
+                                unitLogoUrl={resolvedLocation?.logo_url}
+                                variant="auto"
+                            />
+                            <ThemeToggleButton compact />
+                        </div>
                     </div>
                 </header>
 
@@ -264,14 +289,14 @@ export default function Ticket({ visit, setting }: TicketProps) {
                             <Button
                                 variant="outline"
                                 onClick={handlePrint}
-                                className="gap-1.5 h-10 px-3 sm:px-3.5 text-xs sm:text-sm border-sky-800 bg-sky-950/60 hover:bg-sky-900/80 text-sky-200 active:scale-95 transition-transform"
+                                className="gap-1.5 h-10 px-3 sm:px-3.5 text-xs sm:text-sm border-[#D9D9D9] dark:border-[#125D72] bg-white hover:bg-[#E7F6F9] dark:bg-[#0B3543] dark:hover:bg-[#125D72] text-[#125D72] dark:text-[#E7F6F9] active:scale-95 transition-transform shadow-sm"
                             >
                                 <Printer className="w-4 h-4" />
                                 <span>Cetak</span>
                             </Button>
                             <Button
                                 onClick={handleDownloadPdf}
-                                className="gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20 active:scale-95 transition-transform"
+                                className="gap-1.5 h-10 px-3 sm:px-4 text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#125D72] to-[#14A2BA] hover:from-[#14A2BA] hover:to-[#125D72] text-white shadow-lg shadow-[#14A2BA]/20 active:scale-95 transition-transform"
                             >
                                 <Download className="w-4 h-4" />
                                 <span>Unduh PDF</span>
@@ -288,7 +313,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                 gradient={zoneTheme.shineGradient}
                                 className={`w-full rounded-3xl ${zoneTheme.badgeWrapperClass}`}
                             >
-                                <Card className="relative h-full rounded-3xl border-0 ring-0 bg-transparent overflow-hidden text-zinc-100">
+                                <Card className="relative h-full rounded-3xl border-0 ring-0 bg-transparent overflow-hidden text-zinc-900 dark:text-zinc-100">
 
                                     {/* Zone Color Classification Strip */}
                                     <div className={`px-4 py-2.5 flex items-center justify-between gap-2 ${zoneTheme.bannerStripClass}`}>
@@ -303,17 +328,17 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                     {/* Badge Top Header with Official PLN Dual Logos */}
                                     <CardHeader className={`p-5 sm:p-6 pb-4 ${zoneTheme.headerBgClass}`}>
                                         {/* Dual Logo Row */}
-                                        <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                                        <div className="flex items-center justify-between pb-3 border-b border-[#D9D9D9] dark:border-white/10">
                                             <div className="flex items-center gap-2 sm:gap-2.5">
                                                 <img
                                                     src="/images/Logo_PLN.png"
                                                     alt="PLN"
                                                     className="h-8 w-auto object-contain"
                                                 />
-                                                <div className="h-6 w-px bg-white/20" />
+                                                <div className="h-6 w-px bg-[#D9D9D9] dark:bg-white/20" />
                                                 <img
-                                                    src="/images/Logo_UPT_Manado.png"
-                                                    alt="UPT Manado"
+                                                    src={resolvedLocation?.logo_url || '/images/Logo_UPT_Manado.png'}
+                                                    alt={locationTitle}
                                                     className="h-7 w-auto object-contain"
                                                 />
                                             </div>
@@ -326,26 +351,26 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                         {/* Badge Verification Row */}
                                         <div className="flex items-center justify-between pt-3">
                                             <div className="flex items-center gap-2.5">
-                                                <div className="size-8 rounded-lg bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400">
+                                                <div className="size-8 rounded-lg bg-[#E7F6F9] dark:bg-[#14A2BA]/15 border border-[#14A2BA]/40 flex items-center justify-center text-[#125D72] dark:text-[#14A2BA]">
                                                     <Fingerprint className="size-4" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs font-bold text-white tracking-tight">
-                                                        PT PLN (Persero) UPT Manado
+                                                    <p className="text-xs font-bold text-[#125D72] dark:text-white tracking-tight">
+                                                        {locationTitle}
                                                     </p>
-                                                    <p className="text-[10px] text-sky-300/70">
-                                                        Tanda Tangan Digital Sah Terverifikasi
+                                                    <p className="text-[10px] text-[#14A2BA] dark:text-[#E7F6F9]/75 font-medium">
+                                                        {isSubstation ? `${resolvedLocation?.ultg || 'PT PLN (Persero) UPT Manado'} • Terverifikasi` : 'Tanda Tangan Digital Sah Terverifikasi'}
                                                     </p>
                                                 </div>
                                             </div>
                                             {visit.status === 'checked_out' ? (
-                                                <span className="text-[10px] font-mono font-bold text-sky-300 flex items-center gap-1 bg-sky-950/70 border border-sky-800 px-2.5 py-0.5 rounded-full">
-                                                    <CheckCircle2 className="size-3 text-emerald-400" />
+                                                <span className="text-[10px] font-mono font-bold text-[#125D72] dark:text-[#E7F6F9] flex items-center gap-1 bg-white dark:bg-[#072530] border border-[#D9D9D9] dark:border-[#125D72] px-2.5 py-0.5 rounded-full">
+                                                    <CheckCircle2 className="size-3 text-emerald-500 dark:text-emerald-400" />
                                                     Checked Out
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] font-mono font-bold text-emerald-400 flex items-center gap-1">
-                                                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                                <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/30 px-2.5 py-0.5 rounded-full">
+                                                    <span className="size-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                                                     Checked In
                                                 </span>
                                             )}
@@ -356,24 +381,24 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                     <CardContent className="p-5 sm:p-6 flex flex-col gap-5">
 
                                         {/* Visitor Identity (Tanpa Foto Profil) */}
-                                        <div className="p-4 rounded-2xl bg-zinc-950/60 border border-zinc-800/80">
+                                        <div className="p-4 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72]">
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
-                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-brand-400 block mb-0.5">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block mb-0.5">
                                                         Nama Pengunjung / PIC
                                                     </span>
-                                                    <p className="text-base sm:text-lg font-extrabold text-white truncate">
+                                                    <p className="text-base sm:text-lg font-extrabold text-[#125D72] dark:text-white truncate">
                                                         {visit.visitor_name}
                                                     </p>
-                                                    <p className="text-xs text-zinc-300 font-medium truncate mt-0.5">
+                                                    <p className="text-xs text-zinc-600 dark:text-zinc-300 font-medium truncate mt-0.5">
                                                         {visit.institution}
                                                     </p>
                                                 </div>
                                                 <div className="text-right shrink-0">
-                                                    <span className="text-[10px] font-semibold text-zinc-500 block uppercase">
+                                                    <span className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 block uppercase">
                                                         ID Tiket
                                                     </span>
-                                                    <span className="text-xs font-mono font-bold text-white bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800 inline-block mt-0.5">
+                                                    <span className="text-xs font-mono font-bold text-[#125D72] dark:text-white bg-white dark:bg-[#061E27] px-2.5 py-1 rounded-lg border border-[#D9D9D9] dark:border-[#125D72] inline-block mt-0.5 shadow-sm">
                                                         #{visit.ticket_code}
                                                     </span>
                                                 </div>
@@ -392,7 +417,7 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                                         {zoneTheme.riskLabel}
                                                     </span>
                                                 </div>
-                                                <p className="text-[11px] text-zinc-300 mt-1 leading-snug">
+                                                <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-1 leading-snug">
                                                     {zoneTheme.accessNote}
                                                 </p>
                                             </div>
@@ -400,105 +425,105 @@ export default function Ticket({ visit, setting }: TicketProps) {
 
                                         {/* Active Check-Out Trigger OR Departure Verification Stamp */}
                                         {visit.status === 'checked_in' ? (
-                                            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-2">
+                                            <div className="p-3.5 rounded-2xl bg-[#EFE62F]/20 dark:bg-[#EFE62F]/10 border border-amber-300 dark:border-[#EFE62F]/35 text-center space-y-2">
                                                 <div className="flex items-center justify-between text-xs px-1">
-                                                    <span className="text-amber-300 font-bold flex items-center gap-1.5">
-                                                        <Clock className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                                                    <span className="text-[#125D72] dark:text-[#EFE62F] font-bold flex items-center gap-1.5">
+                                                        <Clock className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F] animate-pulse" />
                                                         Kunjungan Berlangsung ({calculateDuration()})
                                                     </span>
-                                                    <span className="text-[10px] text-zinc-400 font-mono">
+                                                    <span className="text-[10px] text-zinc-600 dark:text-zinc-400 font-mono font-semibold">
                                                         #{visit.ticket_code}
                                                     </span>
                                                 </div>
                                                 <Link
-                                                    href={route('guest.check-out', { ticket: visit.ticket_code })}
-                                                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-zinc-950 font-black text-xs sm:text-sm shadow-md shadow-amber-500/20 ring-2 ring-amber-400/40 transition-all hover:scale-[1.01]"
+                                                    href={checkOutHref}
+                                                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#EFE62F] hover:bg-[#e5dc1f] text-[#125D72] font-black text-xs sm:text-sm shadow-md shadow-[#EFE62F]/25 ring-2 ring-[#125D72]/20 dark:ring-[#EFE62F]/40 transition-all hover:scale-[1.01]"
                                                 >
-                                                    <LogOut className="w-4 h-4 text-zinc-950" />
+                                                    <LogOut className="w-4 h-4 text-[#125D72]" />
                                                     <span>Selesaikan Kunjungan (Check-Out Mandiri)</span>
                                                 </Link>
-                                                <p className="text-[10px] text-zinc-400">
+                                                <p className="text-[10px] text-zinc-600 dark:text-zinc-400">
                                                     *Tekan tombol ini saat keluar, atau scan QR Code di Pos Security.
                                                 </p>
                                             </div>
                                         ) : (
-                                            <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/50 text-center space-y-1.5 shadow-lg">
-                                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-black uppercase tracking-wider">
-                                                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                                            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-500/50 text-center space-y-1.5 shadow-sm">
+                                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-xs font-black uppercase tracking-wider">
+                                                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                                     <span>IZIN KELUAR RESMI TERVERIFIKASI</span>
                                                 </div>
-                                                <p className="text-xs text-white font-extrabold">
+                                                <p className="text-xs text-emerald-950 dark:text-white font-extrabold">
                                                     Check-Out: {formattedCheckOutTime} WITA • Durasi: {calculateDuration()}
                                                 </p>
-                                                <p className="text-[11px] text-emerald-300/80 leading-relaxed">
-                                                    Harap perlihatkan layar E-Badge ini kepada Petugas Security di Gerbang Keluar PT PLN (Persero) UPT Manado sebelum meninggalkan kantor.
+                                                <p className="text-[11px] text-emerald-800 dark:text-emerald-300/80 leading-relaxed">
+                                                    Harap perlihatkan layar E-Badge ini kepada Petugas Security di Gerbang Keluar {locationTitle} sebelum meninggalkan lokasi.
                                                 </p>
                                             </div>
                                         )}
 
                                         {/* Security & Access Grid (2x2 Matrix) */}
                                         <div className="grid grid-cols-2 gap-2.5">
-                                            <div className="rounded-xl bg-zinc-950/50 border border-zinc-800/80 p-3">
-                                                <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                                            <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
+                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
                                                     Waktu Masuk
                                                 </p>
-                                                <p className="text-sm font-bold text-white mt-1">
+                                                <p className="text-sm font-bold text-[#125D72] dark:text-white mt-1">
                                                     {formattedTime} WITA
                                                 </p>
-                                                <p className="text-[10px] text-zinc-400 mt-0.5 leading-snug">
+                                                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
                                                     {formattedDate}
                                                 </p>
                                             </div>
 
-                                            <div className="rounded-xl bg-zinc-950/50 border border-zinc-800/80 p-3">
-                                                <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                                            <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
+                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
                                                     {visit.destination_person ? 'Menemui / Divisi' : 'Divisi Dituju'}
                                                 </p>
-                                                <p className="text-xs font-bold text-white mt-1 truncate" title={visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}>
+                                                <p className="text-xs font-bold text-[#125D72] dark:text-white mt-1 truncate" title={visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}>
                                                     {visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division ? visit.division.division_name : '-')}
                                                 </p>
-                                                <p className="text-[10px] text-zinc-400 mt-0.5 truncate">
+                                                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                                                     {visit.destination_person ? (visit.division?.division_name || 'Personal') : (visit.division?.room_location || 'Gedung Utama')}
                                                 </p>
                                             </div>
 
-                                            <div className="rounded-xl bg-zinc-950/50 border border-zinc-800/80 p-3">
-                                                <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                                            <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
+                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
                                                     Jumlah Tamu
                                                 </p>
-                                                <p className="text-xs font-bold text-white mt-1">
+                                                <p className="text-xs font-bold text-[#125D72] dark:text-white mt-1">
                                                     {visit.visitor_count} Orang
                                                 </p>
-                                                <p className="text-[10px] text-zinc-500 mt-0.5">
+                                                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                                                     {visit.visitor_count > 1 ? 'Kunjungan Rombongan' : 'Kunjungan Individu'}
                                                 </p>
                                             </div>
 
-                                            <div className="rounded-xl bg-zinc-950/50 border border-zinc-800/80 p-3">
-                                                <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                                            <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
+                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
                                                     Status Kunjungan
                                                 </p>
                                                 {visit.status === 'checked_out' ? (
                                                     <div>
                                                         <div className="flex items-center gap-1.5 mt-1">
-                                                            <CheckCircle2 className="size-3.5 text-emerald-400" />
-                                                            <p className="text-xs font-bold text-emerald-400">
+                                                            <CheckCircle2 className="size-3.5 text-emerald-500 dark:text-emerald-400" />
+                                                            <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                                                 Checked Out
                                                             </p>
                                                         </div>
-                                                        <p className="text-[10px] text-zinc-400 mt-0.5 truncate">
+                                                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                                                             Keluar: {formattedCheckOutTime} WITA
                                                         </p>
                                                     </div>
                                                 ) : (
                                                     <div>
                                                         <div className="flex items-center gap-1.5 mt-1">
-                                                            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-                                                            <p className="text-xs font-bold text-emerald-400">
+                                                            <span className="size-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                                                            <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
                                                                 Diizinkan Masuk
                                                             </p>
                                                         </div>
-                                                        <p className="text-[10px] text-zinc-500 mt-0.5">
+                                                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                                                             Checked In
                                                         </p>
                                                     </div>
@@ -507,19 +532,19 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                         </div>
 
                                         {/* Purpose Box */}
-                                        <div className="rounded-xl bg-zinc-950/40 border border-zinc-800/80 p-3">
-                                            <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                                        <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/60 border border-[#D9D9D9] dark:border-[#125D72] p-3">
+                                            <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider mb-1">
                                                 Keperluan Kunjungan
                                             </p>
-                                            <p className="text-xs text-zinc-300 leading-relaxed">
+                                            <p className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
                                                 {visit.purpose}
                                             </p>
                                         </div>
 
                                         {/* Laser Scan Verification Success Banner */}
-                                        <div className="flex items-center gap-2.5 rounded-xl border border-teal-400/20 bg-teal-400/5 px-4 py-3">
-                                            <ShieldCheck className="size-4 text-teal-400 shrink-0" />
-                                            <p className="text-xs text-teal-300 font-medium leading-tight">
+                                        <div className="flex items-center gap-2.5 rounded-xl border border-[#14A2BA]/35 bg-[#E7F6F9] dark:bg-[#14A2BA]/10 px-4 py-3">
+                                            <ShieldCheck className="size-4 text-[#125D72] dark:text-[#14A2BA] shrink-0" />
+                                            <p className="text-xs text-[#125D72] dark:text-[#E7F6F9] font-semibold leading-tight">
                                                 Verifikasi Komplit — Akses masuk gedung diotorisasi secara digital
                                             </p>
                                         </div>
@@ -527,13 +552,13 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                         {/* ========================================================= */}
                                         {/* DAFTAR NAMA & TANDA TANGAN TIAP ANGGOTA ROMBONGAN         */}
                                         {/* ========================================================= */}
-                                        <div className="space-y-3 pt-2 border-t border-zinc-800">
+                                        <div className="space-y-3 pt-2 border-t border-[#D9D9D9] dark:border-[#125D72]">
                                             <div className="flex items-center justify-between">
-                                                <p className="text-[11px] font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
-                                                    <PenTool className="size-3.5 text-brand-400" />
+                                                <p className="text-[11px] font-bold text-[#125D72] dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                                                    <PenTool className="size-3.5 text-[#14A2BA]" />
                                                     <span>Tanda Tangan Pengunjung ({membersList.length} Orang)</span>
                                                 </p>
-                                                <span className="text-[10px] text-zinc-500">
+                                                <span className="text-[10px] text-zinc-500 dark:text-zinc-400">
                                                     Direct Canvas
                                                 </span>
                                             </div>
@@ -542,24 +567,24 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                                 {membersList.map((m, idx) => (
                                                     <div
                                                         key={idx}
-                                                        className="p-3 rounded-2xl bg-zinc-950/70 border border-zinc-800 flex items-center justify-between gap-3 shadow-sm"
+                                                        className="p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] flex items-center justify-between gap-3 shadow-sm"
                                                     >
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-1.5">
-                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">
+                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] dark:bg-[#125D72] dark:text-white">
                                                                     #{idx + 1}
                                                                 </span>
-                                                                <p className="text-xs font-bold text-white truncate">
+                                                                <p className="text-xs font-bold text-[#125D72] dark:text-white truncate">
                                                                     {m.name}
                                                                 </p>
                                                             </div>
-                                                            <p className="text-[10px] text-brand-300 font-medium mt-0.5">
+                                                            <p className="text-[10px] text-[#14A2BA] font-semibold mt-0.5">
                                                                 Tanda Tangan Sah: {m.is_leader ? 'Ketua' : 'Anggota'}
                                                             </p>
                                                         </div>
 
                                                         {/* Individual Signature Preview Box (White Background with Dark Ink) */}
-                                                        <div className="w-28 h-12 bg-white rounded-xl border border-zinc-200 p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
+                                                        <div className="w-28 h-12 bg-white rounded-xl border border-[#D9D9D9] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
                                                             {m.signature_base64 ? (
                                                                 <img
                                                                     src={m.signature_base64}
@@ -579,9 +604,9 @@ export default function Ticket({ visit, setting }: TicketProps) {
                                         <Button
                                             variant="outline"
                                             onClick={handleDownloadPdf}
-                                            className="w-full gap-2 h-10 border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold"
+                                            className="w-full gap-2 h-10 border-[#D9D9D9] dark:border-[#125D72] bg-[#E7F6F9]/60 hover:bg-[#E7F6F9] dark:bg-[#072530] dark:hover:bg-[#125D72] text-[#125D72] dark:text-[#E7F6F9] text-xs font-semibold"
                                         >
-                                            <Lock className="size-4 text-brand-400" />
+                                            <Lock className="size-4 text-[#14A2BA]" />
                                             Simpan E-Badge Resmi ({membersList.length} Tanda Tangan)
                                         </Button>
 

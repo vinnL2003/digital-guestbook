@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
-import { Division, PageProps, SiteSetting, Visit } from '@/types';
+import { Division, OfficeLocation, PageProps, SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
 import { 
     User,
@@ -54,6 +54,7 @@ interface DashboardProps {
     };
     divisions: Division[];
     setting: SiteSetting;
+    location?: OfficeLocation;
     initialFingerprint?: string;
 }
 
@@ -83,7 +84,11 @@ const formatDateTimeWITA = (dateString?: string | null) => {
     return `${datePart} ${timePart} WITA`;
 };
 
-export default function Dashboard({ auth, visits, filters, stats, divisions, setting, initialFingerprint }: PageProps<DashboardProps>) {
+export default function Dashboard({ auth, visits, filters, stats, divisions, setting, location, initialFingerprint }: PageProps<DashboardProps>) {
+    const isSubstation = Boolean(location && !location.is_head_office);
+    const activeLocationLabel = isSubstation && location
+        ? `${location.name} • ${location.ultg || 'UPT Manado'}`
+        : 'PT PLN (Persero) UPT Manado';
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
     const [divisionId, setDivisionId] = useState(filters.division_id || '');
@@ -321,8 +326,8 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
         // Header
         doc.setFontSize(15);
         doc.setFont('helvetica', 'bold');
-        doc.setTextColor(0, 153, 216);
-        doc.text('PT PLN (PERSERO) UPT MANADO', 14, 15);
+        doc.setTextColor(18, 93, 114);
+        doc.text(isSubstation && location ? `${location.name.toUpperCase()} — PT PLN (PERSERO) UPT MANADO` : 'PT PLN (PERSERO) UPT MANADO', 14, 15);
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(100, 116, 139);
@@ -347,7 +352,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
             body: tableData,
             theme: 'grid',
             headStyles: {
-                fillColor: [0, 153, 216],
+                fillColor: [18, 93, 114],
                 textColor: [255, 255, 255],
                 fontStyle: 'bold',
                 fontSize: 9,
@@ -401,9 +406,9 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <div className="flex items-center gap-2 mb-1.5">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-400/30 text-[11px] font-bold">
-                                <Zap className="w-3 h-3 text-amber-500 animate-pulse" />
-                                PT PLN (Persero) UPT Manado
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#14A2BA]/15 text-[#125D72] dark:text-[#E7F6F9] border border-[#14A2BA]/35 text-[11px] font-bold">
+                                <Zap className="w-3 h-3 text-[#14A2BA] dark:text-[#EFE62F] animate-pulse" />
+                                {activeLocationLabel}
                             </span>
                         </div>
                         <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
@@ -467,7 +472,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 </div>
             }
         >
-            <Head title="Dasbor Pantauan Tamu - PT PLN (Persero) UPT Manado" />
+            <Head title={`Dasbor Pantauan Tamu - ${isSubstation && location ? location.name : 'PT PLN (Persero) UPT Manado'}`} />
 
             <div className="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
@@ -484,7 +489,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
 
                 {/* KPI Metrics Cards */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                    <div className="bg-white dark:bg-zinc-900 border-2 border-[#14A2BA]/35 dark:border-zinc-800 border-t-4 border-t-[#14A2BA] rounded-2xl p-4 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center flex-shrink-0">
                             <Users className="w-6 h-6" />
                         </div>
@@ -496,7 +501,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                    <div className="bg-white dark:bg-zinc-900 border-2 border-amber-300/80 dark:border-zinc-800 border-t-4 border-t-[#EFE62F] rounded-2xl p-4 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0">
                             <Clock className="w-6 h-6 animate-pulse" />
                         </div>
@@ -508,7 +513,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                    <div className="bg-white dark:bg-zinc-900 border-2 border-emerald-300/80 dark:border-zinc-800 border-t-4 border-t-emerald-500 rounded-2xl p-4 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
                             <UserCheck className="w-6 h-6" />
                         </div>
@@ -520,7 +525,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                    <div className="bg-white dark:bg-zinc-900 border-2 border-[#125D72]/35 dark:border-zinc-800 border-t-4 border-t-[#125D72] rounded-2xl p-4 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0">
                             <Users className="w-6 h-6" />
                         </div>
@@ -534,7 +539,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 </div>
 
                 {/* Filter & Export Controls Card */}
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+                <div className="bg-white dark:bg-zinc-900 border-2 border-[#14A2BA]/35 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
                     <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
                         
                         {/* Instant Search Bar */}
@@ -666,7 +671,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 </div>
 
                 {/* Data Table */}
-                <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
+                <div className="bg-white dark:bg-zinc-900 border-2 border-[#14A2BA]/35 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden">
                     {/* Desktop Table View */}
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left text-xs sm:text-sm">

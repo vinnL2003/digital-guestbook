@@ -2,6 +2,8 @@ export interface RenderQrPosterOptions {
     qrCanvas: HTMLCanvasElement;
     targetType: 'check-in' | 'check-out' | 'welcome';
     customUrl: string;
+    subtitleText?: string;
+    unitLogoUrl?: string | null;
 }
 
 const FONT_FAMILY = '"Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif';
@@ -99,6 +101,8 @@ export async function renderQrPosterCanvas({
     qrCanvas,
     targetType,
     customUrl,
+    subtitleText,
+    unitLogoUrl,
 }: RenderQrPosterOptions): Promise<HTMLCanvasElement> {
     if (typeof document !== 'undefined' && document.fonts?.ready) {
         try {
@@ -121,7 +125,7 @@ export async function renderQrPosterCanvas({
 
     const [logoPln, logoUpt] = await Promise.all([
         loadImage('/images/Logo_PLN.png'),
-        loadImage('/images/Logo_UPT_Manado.png'),
+        loadImage(unitLogoUrl || '/images/Logo_UPT_Manado.png'),
     ]);
 
     // 1. White Poster Card Base with Clipped Rounded Corners
@@ -131,11 +135,11 @@ export async function renderQrPosterCanvas({
     ctx.fill();
     ctx.clip();
 
-    // Top PLN Official Gradient Strip (#0099D8 -> #FFD500 -> #E31B23)
+    // Top PLN Palette Gradient Strip (#125D72 -> #14A2BA -> #EFE62F)
     const topGradient = ctx.createLinearGradient(0, 0, W, 0);
-    topGradient.addColorStop(0, '#0099D8');
-    topGradient.addColorStop(0.5, '#FFD500');
-    topGradient.addColorStop(1, '#E31B23');
+    topGradient.addColorStop(0, '#125D72');
+    topGradient.addColorStop(0.55, '#14A2BA');
+    topGradient.addColorStop(1, '#EFE62F');
     ctx.fillStyle = topGradient;
     ctx.fillRect(0, 0, W, 24);
     ctx.restore();
@@ -181,9 +185,9 @@ export async function renderQrPosterCanvas({
     ctx.font = `900 44px ${FONT_FAMILY}`;
     ctx.fillText('PT PLN (PERSERO)', centerX, 274);
 
-    ctx.fillStyle = '#0099D8';
+    ctx.fillStyle = '#125D72';
     ctx.font = `800 26px ${FONT_FAMILY}`;
-    ctx.fillText('UNIT PELAKSANA TRANSMISI MANADO', centerX, 314);
+    ctx.fillText(subtitleText || 'UNIT PELAKSANA TRANSMISI MANADO', centerX, 314);
 
     // Pill Badge
     const pillLabel = 'SISTEM BUKU TAMU DIGITAL';
@@ -196,14 +200,14 @@ export async function renderQrPosterCanvas({
 
     ctx.save();
     drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 25);
-    ctx.fillStyle = '#f0f9ff';
+    ctx.fillStyle = '#E7F6F9';
     ctx.fill();
-    ctx.strokeStyle = '#bae6fd';
+    ctx.strokeStyle = '#14A2BA';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = '#075985';
+    ctx.fillStyle = '#125D72';
     ctx.font = `700 22px ${FONT_FAMILY}`;
     ctx.textBaseline = 'middle';
     ctx.fillText(pillLabel, centerX, pillY + pillH / 2 + 1);
