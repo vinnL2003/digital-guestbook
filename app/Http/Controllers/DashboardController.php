@@ -54,7 +54,7 @@ class DashboardController extends Controller
             ->where('office_location_id', $location->id)
             ->latest('check_in_time');
 
-        if (!$allDates && $date) {
+        if (! $allDates && $date) {
             $query->whereDate('check_in_time', $date);
         }
 
@@ -181,13 +181,13 @@ class DashboardController extends Controller
         $port = request()->getPort();
         $portSuffix = ($port && $port != 80 && $port != 443) ? ":{$port}" : '';
         $qrHost = in_array($host, ['localhost', '127.0.0.1']) ? '192.168.1.25' : $host;
-        $baseOrigin = request()->getScheme() . "://{$qrHost}{$portSuffix}";
+        $baseOrigin = request()->getScheme()."://{$qrHost}{$portSuffix}";
 
-        $checkInUrl = $baseOrigin . $location->checkInPath();
-        $checkOutUrl = $baseOrigin . $location->checkOutPath();
+        $checkInUrl = $baseOrigin.$location->checkInPath();
+        $checkOutUrl = $baseOrigin.$location->checkOutPath();
         $welcomeUrl = $location->is_head_office
             ? $baseOrigin
-            : ($baseOrigin . $location->welcomePath());
+            : ($baseOrigin.$location->welcomePath());
 
         return Inertia::render('Admin/QrPoster', [
             'setting' => $setting,

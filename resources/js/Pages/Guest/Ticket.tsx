@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { OfficeLocation, SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
@@ -24,7 +24,10 @@ import {
     Check,
     PenTool,
     Zap,
-    LogOut
+    LogOut,
+    Eye,
+    X,
+    Phone
 } from 'lucide-react';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import PageReveal from '@/Components/PageReveal';
@@ -54,6 +57,14 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
 
     const ticketRef = useRef<HTMLDivElement | null>(null);
     const zoneTheme = getVisitZone(visit.visit_zone);
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [selectedMemberPreview, setSelectedMemberPreview] = useState<{
+        index: number;
+        name: string;
+        is_leader: boolean;
+        selfie_base64?: string | null;
+        signature_base64?: string | null;
+    } | null>(null);
 
     // Simpan otomatis E-Badge ke perangkat tamu agar tidak hilang saat browser tertutup
     useEffect(() => {
@@ -380,24 +391,46 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                     {/* Badge Main Body */}
                                     <CardContent className="p-5 sm:p-6 flex flex-col gap-5">
 
-                                        {/* Visitor Identity with Optional Selfie */}
-                                        <div className="p-4 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72]">
+                                        {/* Visitor Identity with Optional Selfie (Clickable for Full Details) */}
+                                        <div
+                                            role="button"
+                                            tabIndex={0}
+                                            onClick={() => setIsDetailModalOpen(true)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    setIsDetailModalOpen(true);
+                                                }
+                                            }}
+                                            className="p-4 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72] hover:border-[#14A2BA] dark:hover:border-[#14A2BA] transition-all cursor-pointer group"
+                                        >
                                             <div className="flex items-center justify-between gap-3">
                                                 {visit.selfie_base64 && (
                                                     <img
                                                         src={visit.selfie_base64}
                                                         alt={`Swafoto ${visit.visitor_name}`}
-                                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-[#14A2BA] dark:border-[#EFE62F]/60 shadow-sm shrink-0 bg-zinc-900"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setSelectedMemberPreview({
+                                                                index: 0,
+                                                                name: visit.visitor_name,
+                                                                is_leader: true,
+                                                                selfie_base64: visit.selfie_base64,
+                                                                signature_base64: visit.signature_base64,
+                                                            });
+                                                        }}
+                                                        title="Ketuk untuk perbesar swafoto"
+                                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-[#14A2BA] dark:border-[#EFE62F]/60 shadow-sm shrink-0 bg-zinc-900 hover:scale-105 transition-transform"
                                                     />
                                                 )}
                                                 <div className="min-w-0 flex-1">
                                                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block mb-0.5">
                                                         Nama Pengunjung / PIC
                                                     </span>
-                                                    <p className="text-base sm:text-lg font-extrabold text-[#125D72] dark:text-white truncate">
+                                                    <p className="text-base sm:text-lg font-extrabold text-[#125D72] dark:text-white leading-snug break-words">
                                                         {visit.visitor_name}
                                                     </p>
-                                                    <p className="text-xs text-zinc-600 dark:text-zinc-300 font-medium truncate mt-0.5">
+                                                    <p className="text-xs text-zinc-600 dark:text-zinc-300 font-medium break-words mt-0.5">
                                                         {visit.institution}
                                                     </p>
                                                 </div>
@@ -409,6 +442,10 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                         #{visit.ticket_code}
                                                     </span>
                                                 </div>
+                                            </div>
+                                            <div className="mt-2.5 pt-2 border-t border-[#D9D9D9]/70 dark:border-[#125D72]/70 flex items-center justify-between text-[10px] text-[#14A2BA] font-semibold">
+                                                <span>Ketuk kartu atau foto untuk lihat bukti lengkap</span>
+                                                <Eye className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
                                             </div>
                                         </div>
 
@@ -482,9 +519,15 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                 </p>
                                             </div>
 
-                                            <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
-                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
-                                                    {visit.destination_person ? 'Menemui / Divisi' : 'Divisi Dituju'}
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsDetailModalOpen(true)}
+                                                className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] hover:border-[#14A2BA] p-3 text-left transition-all cursor-pointer"
+                                                title="Ketuk untuk lihat informasi lengkap"
+                                            >
+                                                <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider flex items-center justify-between gap-1">
+                                                    <span>{visit.destination_person ? 'Menemui / Divisi' : 'Divisi Dituju'}</span>
+                                                    <Eye className="w-3 h-3 shrink-0" />
                                                 </p>
                                                 <p className="text-xs font-bold text-[#125D72] dark:text-white mt-1 truncate" title={visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}>
                                                     {visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division ? visit.division.division_name : '-')}
@@ -492,7 +535,7 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                 <p className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                                                     {visit.destination_person ? (visit.division?.division_name || 'Personal') : (visit.division?.room_location || 'Gedung Utama')}
                                                 </p>
-                                            </div>
+                                            </button>
 
                                             <div className="rounded-xl bg-[#E7F6F9]/45 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] p-3">
                                                 <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider">
@@ -574,9 +617,19 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                 {membersList.map((m, idx) => {
                                                     const memberSelfie = m.selfie_base64 || (m.is_leader ? visit.selfie_base64 : null);
                                                     return (
-                                                        <div
+                                                        <button
                                                             key={idx}
-                                                            className="p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] flex items-center justify-between gap-3 shadow-sm"
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedMemberPreview({
+                                                                    index: idx,
+                                                                    name: m.name,
+                                                                    is_leader: m.is_leader,
+                                                                    selfie_base64: memberSelfie,
+                                                                    signature_base64: m.signature_base64,
+                                                                })
+                                                            }
+                                                            className="w-full text-left p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] hover:border-[#14A2BA] dark:hover:border-[#14A2BA] flex items-center justify-between gap-3 shadow-sm transition-all cursor-pointer active:scale-[0.99]"
                                                         >
                                                             <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                                                 {memberSelfie && (
@@ -587,22 +640,22 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                                     />
                                                                 )}
                                                                 <div className="min-w-0 flex-1">
-                                                                    <div className="flex items-center gap-1.5">
-                                                                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] dark:bg-[#125D72] dark:text-white">
+                                                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                                                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] dark:bg-[#125D72] dark:text-white shrink-0">
                                                                             #{idx + 1}
                                                                         </span>
-                                                                        <p className="text-xs font-bold text-[#125D72] dark:text-white truncate">
+                                                                        <p className="text-xs font-bold text-[#125D72] dark:text-white break-words">
                                                                             {m.name}
                                                                         </p>
                                                                     </div>
-                                                                    <p className="text-[10px] text-[#14A2BA] font-semibold mt-0.5">
-                                                                        Tanda Tangan Sah: {m.is_leader ? 'Ketua' : 'Anggota'}
+                                                                    <p className="text-[10px] text-[#14A2BA] font-semibold mt-0.5 flex items-center gap-1">
+                                                                        <span>{m.is_leader ? 'Ketua' : 'Anggota'} • Ketuk untuk perbesar</span>
                                                                     </p>
                                                                 </div>
                                                             </div>
 
                                                             {/* Individual Signature Preview Box (White Background with Dark Ink) */}
-                                                            <div className="w-28 h-12 bg-white rounded-xl border border-[#D9D9D9] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
+                                                            <div className="w-24 sm:w-28 h-12 bg-white rounded-xl border border-[#D9D9D9] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
                                                                 {m.signature_base64 ? (
                                                                     <img
                                                                         src={m.signature_base64}
@@ -613,21 +666,32 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                                     <span className="text-[10px] text-zinc-400 italic">Tanpa TTD</span>
                                                                 )}
                                                             </div>
-                                                        </div>
+                                                        </button>
                                                     );
                                                 })}
                                             </div>
                                         </div>
 
-                                        {/* Action Button inside card */}
-                                        <Button
-                                            variant="outline"
-                                            onClick={handleDownloadPdf}
-                                            className="w-full gap-2 h-10 border-[#D9D9D9] dark:border-[#125D72] bg-[#E7F6F9]/60 hover:bg-[#E7F6F9] dark:bg-[#072530] dark:hover:bg-[#125D72] text-[#125D72] dark:text-[#E7F6F9] text-xs font-semibold"
-                                        >
-                                            <Lock className="size-4 text-[#14A2BA]" />
-                                            Simpan E-Badge Resmi ({membersList.length} Tanda Tangan)
-                                        </Button>
+                                        {/* Action Buttons inside card */}
+                                        <div className="space-y-2.5 print:hidden">
+                                            <Button
+                                                type="button"
+                                                onClick={() => setIsDetailModalOpen(true)}
+                                                className="w-full gap-2 h-10 bg-[#125D72] hover:bg-[#14A2BA] text-white text-xs font-bold shadow-sm"
+                                            >
+                                                <Eye className="size-4 text-[#EFE62F]" />
+                                                Lihat Detail Lengkap & Bukti Kunjungan
+                                            </Button>
+
+                                            <Button
+                                                variant="outline"
+                                                onClick={handleDownloadPdf}
+                                                className="w-full gap-2 h-10 border-[#D9D9D9] dark:border-[#125D72] bg-[#E7F6F9]/60 hover:bg-[#E7F6F9] dark:bg-[#072530] dark:hover:bg-[#125D72] text-[#125D72] dark:text-[#E7F6F9] text-xs font-semibold"
+                                            >
+                                                <Lock className="size-4 text-[#14A2BA]" />
+                                                Simpan E-Badge Resmi ({membersList.length} Tanda Tangan)
+                                            </Button>
+                                        </div>
 
                                     </CardContent>
                                 </Card>
@@ -637,6 +701,260 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                     </div>
                 </main>
             </div>
+
+            {/* ================================================================ */}
+            {/* MODAL DETAIL LENGKAP & BUKTI KUNJUNGAN (UNTUK PETUGAS SECURITY)  */}
+            {/* ================================================================ */}
+            {isDetailModalOpen && (
+                <div
+                    onClick={() => setIsDetailModalOpen(false)}
+                    className="print:hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#125D72]/55 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-white dark:bg-[#0B3543] border-2 border-[#14A2BA]/50 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+                    >
+                        <div className="h-1.5 w-full pln-ribbon-flow shrink-0" />
+
+                        <div className="p-4 sm:p-5 border-b border-[#D9D9D9] dark:border-[#125D72] bg-[#E7F6F9] dark:bg-[#072530] flex items-center justify-between gap-3">
+                            <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                    Bukti Informasi Registrasi Tamu
+                                </span>
+                                <h3 className="text-base sm:text-lg font-extrabold text-[#125D72] dark:text-white">
+                                    Detail Kunjungan #{visit.ticket_code}
+                                </h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsDetailModalOpen(false)}
+                                className="p-2 rounded-xl bg-white dark:bg-[#0B3543] border border-[#D9D9D9] dark:border-[#125D72] text-[#125D72] dark:text-[#E7F6F9] hover:text-rose-600 transition-colors"
+                                aria-label="Tutup detail kunjungan"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 text-left">
+                            {/* Identitas Lengkap */}
+                            <div className="p-3.5 rounded-2xl bg-[#E7F6F9]/60 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72] space-y-2.5">
+                                <div className="flex items-start gap-3">
+                                    {visit.selfie_base64 && (
+                                        <img
+                                            src={visit.selfie_base64}
+                                            alt={`Swafoto ${visit.visitor_name}`}
+                                            className="w-16 h-16 rounded-2xl object-cover border-2 border-[#14A2BA] shrink-0 bg-zinc-900"
+                                        />
+                                    )}
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                            Nama Lengkap PIC / Ketua
+                                        </span>
+                                        <p className="text-sm sm:text-base font-extrabold text-[#125D72] dark:text-white break-words">
+                                            {visit.visitor_name}
+                                        </p>
+                                        <p className="text-xs text-zinc-700 dark:text-zinc-300 font-medium break-words">
+                                            Instansi: {visit.institution}
+                                        </p>
+                                        {visit.phone_number && (
+                                            <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono flex items-center gap-1.5">
+                                                <Phone className="w-3.5 h-3.5 text-[#14A2BA]" />
+                                                <span>{visit.phone_number}</span>
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Tujuan, Zona, Waktu & Keperluan Lengkap */}
+                            <div className="grid grid-cols-1 gap-2.5 text-xs">
+                                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                        {visit.destination_person ? 'Pejabat / Orang yang Ditemui' : 'Divisi / Lokasi Tujuan'}
+                                    </span>
+                                    <p className="font-bold text-[#125D72] dark:text-white mt-0.5 break-words">
+                                        {visit.destination_person
+                                            ? `Menemui: ${visit.destination_person}`
+                                            : (visit.division?.division_name || '-')}
+                                    </p>
+                                    {visit.division && (
+                                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 break-words">
+                                            {visit.division.division_name}
+                                            {visit.division.room_location ? ` — ${visit.division.room_location}` : ''}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                        Keperluan / Agenda Kunjungan
+                                    </span>
+                                    <p className="text-zinc-800 dark:text-zinc-200 mt-0.5 leading-relaxed break-words">
+                                        {visit.purpose}
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2.5">
+                                    <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                            Waktu Masuk
+                                        </span>
+                                        <p className="font-bold text-[#125D72] dark:text-white mt-0.5">
+                                            {formattedTime} WITA
+                                        </p>
+                                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                            {formattedDate}
+                                        </p>
+                                    </div>
+                                    <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                            Zona & Status
+                                        </span>
+                                        <p className={`font-bold mt-0.5 ${zoneTheme.accentTextClass}`}>
+                                            {zoneTheme.label}
+                                        </p>
+                                        <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                                            {visit.status === 'checked_out' ? `Check-Out: ${formattedCheckOutTime} WITA` : `Aktif • ${calculateDuration()}`}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Daftar Lengkap Anggota + Swafoto + Tanda Tangan */}
+                            <div className="space-y-2.5">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#125D72] dark:text-[#14A2BA] block">
+                                    Bukti Swafoto & Tanda Tangan ({membersList.length} Orang)
+                                </span>
+                                {membersList.map((m, idx) => {
+                                    const memberSelfie = m.selfie_base64 || (m.is_leader ? visit.selfie_base64 : null);
+                                    return (
+                                        <div
+                                            key={idx}
+                                            className="p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72] space-y-2.5"
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EFE62F] text-[#125D72] shrink-0">
+                                                        #{idx + 1}
+                                                    </span>
+                                                    <p className="text-xs sm:text-sm font-bold text-[#125D72] dark:text-white break-words">
+                                                        {m.name}
+                                                    </p>
+                                                </div>
+                                                <span className="text-[10px] font-semibold text-[#14A2BA] shrink-0">
+                                                    {m.is_leader ? 'Ketua' : 'Anggota'}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex items-stretch gap-2.5">
+                                                {memberSelfie && (
+                                                    <img
+                                                        src={memberSelfie}
+                                                        alt={`Swafoto ${m.name}`}
+                                                        className="w-24 h-24 rounded-xl object-cover border border-[#14A2BA] shrink-0 bg-zinc-900"
+                                                    />
+                                                )}
+                                                <div className="flex-1 min-h-[6rem] bg-white rounded-xl border border-[#D9D9D9] p-2 flex items-center justify-center overflow-hidden">
+                                                    {m.signature_base64 ? (
+                                                        <img
+                                                            src={m.signature_base64}
+                                                            alt={`TTD ${m.name}`}
+                                                            className="max-h-24 max-w-full object-contain"
+                                                        />
+                                                    ) : (
+                                                        <span className="text-[10px] text-zinc-400 italic">Tanpa TTD</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="p-4 border-t border-[#D9D9D9] dark:border-[#125D72] bg-[#E7F6F9] dark:bg-[#072530]">
+                            <button
+                                type="button"
+                                onClick={() => setIsDetailModalOpen(false)}
+                                className="w-full py-2.5 rounded-xl bg-[#125D72] hover:bg-[#14A2BA] text-white text-xs font-bold transition-colors"
+                            >
+                                Tutup Detail Kunjungan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ================================================================ */}
+            {/* MODAL ZOOM BUKTI ANGGOTA / SWAFOTO                               */}
+            {/* ================================================================ */}
+            {selectedMemberPreview && (
+                <div
+                    onClick={() => setSelectedMemberPreview(null)}
+                    className="print:hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#125D72]/55 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-white dark:bg-[#0B3543] border-2 border-[#14A2BA]/50 rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+                    >
+                        <div className="h-1.5 w-full pln-ribbon-flow" />
+                        <div className="p-4 sm:p-5 space-y-4">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                        Tamu #{selectedMemberPreview.index + 1} • {selectedMemberPreview.is_leader ? 'Ketua Rombongan' : 'Anggota Rombongan'}
+                                    </span>
+                                    <h3 className="text-base font-extrabold text-[#125D72] dark:text-white break-words mt-0.5">
+                                        {selectedMemberPreview.name}
+                                    </h3>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedMemberPreview(null)}
+                                    className="p-1.5 rounded-xl bg-[#E7F6F9] dark:bg-[#072530] text-[#125D72] dark:text-[#E7F6F9] hover:text-rose-600 transition-colors shrink-0"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
+
+                            {selectedMemberPreview.selfie_base64 && (
+                                <div className="rounded-2xl overflow-hidden border-2 border-[#14A2BA] bg-zinc-900 shadow-sm">
+                                    <img
+                                        src={selectedMemberPreview.selfie_base64}
+                                        alt={`Swafoto ${selectedMemberPreview.name}`}
+                                        className="w-full max-h-72 object-cover"
+                                    />
+                                </div>
+                            )}
+
+                            <div className="space-y-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
+                                    Tanda Tangan Digital Sah
+                                </span>
+                                <div className="w-full h-28 bg-white rounded-2xl border border-[#D9D9D9] p-2 flex items-center justify-center overflow-hidden">
+                                    {selectedMemberPreview.signature_base64 ? (
+                                        <img
+                                            src={selectedMemberPreview.signature_base64}
+                                            alt={`TTD ${selectedMemberPreview.name}`}
+                                            className="max-h-full max-w-full object-contain"
+                                        />
+                                    ) : (
+                                        <span className="text-xs text-zinc-400 italic">Tanpa TTD</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setSelectedMemberPreview(null)}
+                                className="w-full py-2.5 rounded-xl bg-[#125D72] hover:bg-[#14A2BA] text-white text-xs font-bold transition-colors"
+                            >
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }
