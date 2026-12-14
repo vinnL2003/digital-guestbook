@@ -3,6 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Division, OfficeLocation, SiteSetting, VisitZone } from '@/types';
 import { VISIT_ZONE_LIST } from '@/lib/zones';
 import SignaturePad from '@/Components/SignaturePad';
+import SelfieCapture from '@/Components/SelfieCapture';
 import {
     Building2,
     ArrowLeft,
@@ -25,7 +26,8 @@ import {
     Zap,
     Eye,
     X,
-    Ticket as TicketIcon
+    Ticket as TicketIcon,
+    Camera
 } from 'lucide-react';
 import PlnBrandHeader from '@/Components/PlnBrandHeader';
 import SecurityInductionModal, { InductionZoneKey } from '@/Components/SecurityInductionModal';
@@ -45,6 +47,7 @@ interface CheckInProps {
 interface MemberItem {
     name: string;
     signature_base64: string;
+    selfie_base64: string;
 }
 
 export default function CheckIn({ setting, divisions, location }: CheckInProps) {
@@ -63,6 +66,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
         visitor_count: number;
         purpose: string;
         signature_base64: string;
+        selfie_base64: string;
         members: MemberItem[];
     }>({
         visitor_name: '',
@@ -74,8 +78,9 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
         visitor_count: 1,
         purpose: '',
         signature_base64: '',
+        selfie_base64: '',
         members: [
-            { name: '', signature_base64: '' }
+            { name: '', signature_base64: '', selfie_base64: '' }
         ],
     });
 
@@ -131,7 +136,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
         if (count > currentMembers.length) {
             // Add new empty member slots
             for (let i = currentMembers.length; i < count; i++) {
-                currentMembers.push({ name: '', signature_base64: '' });
+                currentMembers.push({ name: '', signature_base64: '', selfie_base64: '' });
             }
         } else if (count < currentMembers.length) {
             // Trim slots
@@ -173,6 +178,22 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
         }
     };
 
+    // Update single member selfie
+    const handleMemberSelfieChange = (index: number, selfieBase64: string) => {
+        const updated = [...data.members];
+        updated[index].selfie_base64 = selfieBase64;
+
+        setData((prev) => ({
+            ...prev,
+            members: updated,
+            selfie_base64: index === 0 ? selfieBase64 : prev.selfie_base64,
+        }));
+
+        if (selfieBase64) {
+            setClientError(null);
+        }
+    };
+
     // Add another member
     const handleAddMember = () => {
         handleVisitorCountChange(data.visitor_count + 1);
@@ -188,6 +209,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
             members: updated,
             visitor_name: updated[0]?.name || '',
             signature_base64: updated[0]?.signature_base64 || '',
+            selfie_base64: updated[0]?.selfie_base64 || '',
         }));
     };
 
@@ -236,6 +258,13 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
             if (!member.signature_base64 || member.signature_base64.trim().length < 50) {
                 setClientError(`Harap bubuhkan tanda tangan digital milik ${member.name || memberLabel} pada kanvas yang disediakan!`);
                 const el = document.getElementById(`member-signature-section-${i}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            if (!member.selfie_base64) {
+                setClientError(`Mohon ambil swafoto milik ${member.name || memberLabel} terlebih dahulu sebagai verifikasi identitas!`);
+                const el = document.getElementById(`member-selfie-section-${i}`);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return;
             }
@@ -637,7 +666,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
                                     </button>
                                 </div>
 
-                                {/* List of Members with Designated Signature Pads */}
+                                {/* List of Members with Designated Signature Pads & Selfies */}
                                 <div className="space-y-6">
                                     {data.members.map((member, index) => {
                                         const isLeader = index === 0;
@@ -731,6 +760,36 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
                                                         hideTopLabel={true}
                                                         value={member.signature_base64}
                                                         onChange={(base64) => handleMemberSignatureChange(index, base64)}
+                                                    />
+                                                </div>
+
+                                                {/* Per-Member Selfie Capture */}
+                                                <div className="pt-2 space-y-2">
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-1.5">
+                                                            <Camera className="w-3.5 h-3.5 text-[#14A2BA]" />
+                                                            <span>Swafoto Milik:</span>
+                                                            <span className="text-[#125D72] dark:text-[#14A2BA] underline underline-offset-2">
+                                                                {member.name.trim() || `(Tamu #${index + 1})`}
+                                                            </span>
+                                                        </span>
+                                                        {member.selfie_base64 ? (
+                                                            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                                                <CheckCircle2 className="w-3 h-3" />
+                                                                Swafoto Sah
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-[10px] text-rose-500 font-semibold">
+                                                                Wajib Diambil *
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <SelfieCapture
+                                                        id={`member-selfie-section-${index}`}
+                                                        title={`Ambil Swafoto ${member.name.trim() || `Tamu #${index + 1}`}`}
+                                                        value={member.selfie_base64}
+                                                        onChange={(base64) => handleMemberSelfieChange(index, base64)}
                                                     />
                                                 </div>
                                             </div>

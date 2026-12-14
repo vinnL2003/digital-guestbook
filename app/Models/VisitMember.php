@@ -13,6 +13,7 @@ class VisitMember extends Model
         'visit_id',
         'name',
         'signature_base64',
+        'selfie_base64',
         'is_leader',
     ];
 

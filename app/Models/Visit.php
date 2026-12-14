@@ -21,6 +21,7 @@ class Visit extends Model
         'visitor_count',
         'purpose',
         'signature_base64',
+        'selfie_base64',
         'status',
         'check_in_time',
         'slot_time',

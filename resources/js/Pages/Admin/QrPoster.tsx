@@ -5,13 +5,13 @@ import { OfficeLocation, PageProps, SiteSetting } from '@/types';
 import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react';
 import jsPDF from 'jspdf';
 import { renderQrPosterCanvas } from '@/lib/qrPosterRenderer';
-import { 
-    Printer, 
-    Download, 
-    ArrowLeft, 
-    QrCode, 
-    Copy, 
-    Check, 
+import {
+    Printer,
+    Download,
+    ArrowLeft,
+    QrCode,
+    Copy,
+    Check,
     FileText,
     Loader2
 } from 'lucide-react';
@@ -205,7 +205,7 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
             </div>
 
             <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6 print:max-w-none print:p-0 print:m-0 print:space-y-0">
-                
+
                 {/* Control Panel (Hidden during print) */}
                 <div className="print:hidden p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
                     <div className="flex items-center gap-2 text-xs font-bold text-brand-600 dark:text-brand-400 uppercase tracking-wider">
@@ -223,11 +223,10 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('check-in')}
-                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
-                                        targetType === 'check-in'
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${targetType === 'check-in'
                                             ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold ring-2 ring-brand-500/20'
                                             : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-brand-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
-                                    }`}
+                                        }`}
                                 >
                                     <span className="text-xs block font-bold">1. Form Masuk (Check-In)</span>
                                     <span className="text-[10px] opacity-75 font-normal block mt-0.5">
@@ -238,11 +237,10 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('check-out')}
-                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
-                                        targetType === 'check-out'
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${targetType === 'check-out'
                                             ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-bold ring-2 ring-amber-500/20'
                                             : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-amber-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
-                                    }`}
+                                        }`}
                                 >
                                     <span className="text-xs block font-bold">2. Pos Keluar (Check-Out)</span>
                                     <span className="text-[10px] opacity-75 font-normal block mt-0.5">
@@ -253,11 +251,10 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                 <button
                                     type="button"
                                     onClick={() => handleTargetChange('welcome')}
-                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${
-                                        targetType === 'welcome'
+                                    className={`p-3 rounded-xl border text-left pln-card-hover cursor-pointer ${targetType === 'welcome'
                                             ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 font-bold ring-2 ring-brand-500/20'
                                             : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:border-brand-400/60 text-zinc-600 dark:text-zinc-400 font-medium'
-                                    }`}
+                                        }`}
                                 >
                                     <span className="text-xs block font-bold">3. Layar Registrasi Lobi</span>
                                     <span className="text-[10px] opacity-75 font-normal block mt-0.5">
@@ -301,7 +298,7 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                 {/* PRINTABLE POSTER / STANDEE PREVIEW (A4 / A5 RATIO)       */}
                 {/* ======================================================== */}
                 <div className="flex justify-center print:block print:w-full print:m-0">
-                    <div 
+                    <div
                         id="printable-qr-poster"
                         className="w-full max-w-xl bg-white text-zinc-900 rounded-3xl p-8 sm:p-12 shadow-2xl border-4 border-zinc-900/10 print:border-2 print:border-zinc-200 print:shadow-none print:max-w-[180mm] print:mx-auto print:w-full print:rounded-3xl print:p-8 break-inside-avoid relative overflow-hidden"
                     >
@@ -344,8 +341,8 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                 {targetType === 'check-out' ? 'CHECK-OUT KUNJUNGAN' : 'SELAMAT DATANG'}
                             </h2>
                             <p className="text-sm sm:text-base font-semibold text-brand-700 max-w-md mx-auto">
-                                {targetType === 'check-out' 
-                                    ? 'Pindai (Scan) QR Code di Bawah Ini untuk Menyelesaikan Kunjungan Sebelum Keluar' 
+                                {targetType === 'check-out'
+                                    ? 'Pindai (Scan) QR Code di Bawah Ini untuk Menyelesaikan Kunjungan Sebelum Keluar'
                                     : 'Silakan Pindai (Scan) QR Code di Bawah Ini untuk Mengisi Kehadiran Kunjungan'}
                             </p>
                         </div>
@@ -365,8 +362,8 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                         {/* 3 Step Instruction Guide */}
                         <div className="mt-8 pt-6 border-t-2 border-dashed border-zinc-200">
                             <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider text-center mb-4">
-                                {targetType === 'check-out' 
-                                    ? '3 Langkah Check-Out Kunjungan:' 
+                                {targetType === 'check-out'
+                                    ? '3 Langkah Check-Out Kunjungan:'
                                     : '3 Langkah Mudah Mengisi Buku Tamu:'}
                             </p>
 
@@ -391,8 +388,8 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                         {targetType === 'check-out' ? 'Input ID Badge' : 'Isi Data & TTD'}
                                     </p>
                                     <p className="text-[10px] text-zinc-500 leading-tight">
-                                        {targetType === 'check-out' 
-                                            ? 'Masukkan kode tiket dari E-Badge Anda' 
+                                        {targetType === 'check-out'
+                                            ? 'Masukkan kode tiket dari E-Badge Anda'
                                             : 'Isi identitas & goreskan tanda tangan'}
                                     </p>
                                 </div>
@@ -405,8 +402,8 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                         {targetType === 'check-out' ? 'Tunjukkan E-Badge' : 'E-Badge Terbit'}
                                     </p>
                                     <p className="text-[10px] text-zinc-500 leading-tight">
-                                        {targetType === 'check-out' 
-                                            ? 'Perlihatkan status "Checked Out" ke security' 
+                                        {targetType === 'check-out'
+                                            ? 'Perlihatkan status "Checked Out" ke security'
                                             : 'Simpan tiket digital sebagai izin masuk'}
                                     </p>
                                 </div>

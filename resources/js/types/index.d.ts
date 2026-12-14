@@ -48,6 +48,7 @@ export interface VisitMember {
     visit_id: number;
     name: string;
     signature_base64: string;
+    selfie_base64?: string | null;
     is_leader: boolean;
     created_at?: string;
 }
@@ -68,6 +69,7 @@ export interface Visit {
     visitor_count: number;
     purpose: string;
     signature_base64: string;
+    selfie_base64?: string | null;
     status: 'checked_in' | 'checked_out';
     check_in_time: string;
     slot_time?: string | null;

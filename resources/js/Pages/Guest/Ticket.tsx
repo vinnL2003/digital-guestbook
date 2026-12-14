@@ -380,9 +380,16 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                     {/* Badge Main Body */}
                                     <CardContent className="p-5 sm:p-6 flex flex-col gap-5">
 
-                                        {/* Visitor Identity (Tanpa Foto Profil) */}
+                                        {/* Visitor Identity with Optional Selfie */}
                                         <div className="p-4 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/80 border border-[#D9D9D9] dark:border-[#125D72]">
-                                            <div className="flex items-start justify-between gap-3">
+                                            <div className="flex items-center justify-between gap-3">
+                                                {visit.selfie_base64 && (
+                                                    <img
+                                                        src={visit.selfie_base64}
+                                                        alt={`Swafoto ${visit.visitor_name}`}
+                                                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-[#14A2BA] dark:border-[#EFE62F]/60 shadow-sm shrink-0 bg-zinc-900"
+                                                    />
+                                                )}
                                                 <div className="min-w-0 flex-1">
                                                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block mb-0.5">
                                                         Nama Pengunjung / PIC
@@ -564,39 +571,51 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                             </div>
 
                                             <div className="space-y-2.5">
-                                                {membersList.map((m, idx) => (
-                                                    <div
-                                                        key={idx}
-                                                        className="p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] flex items-center justify-between gap-3 shadow-sm"
-                                                    >
-                                                        <div className="min-w-0 flex-1">
-                                                            <div className="flex items-center gap-1.5">
-                                                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] dark:bg-[#125D72] dark:text-white">
-                                                                    #{idx + 1}
-                                                                </span>
-                                                                <p className="text-xs font-bold text-[#125D72] dark:text-white truncate">
-                                                                    {m.name}
-                                                                </p>
+                                                {membersList.map((m, idx) => {
+                                                    const memberSelfie = m.selfie_base64 || (m.is_leader ? visit.selfie_base64 : null);
+                                                    return (
+                                                        <div
+                                                            key={idx}
+                                                            className="p-3 rounded-2xl bg-[#E7F6F9]/55 dark:bg-[#072530]/75 border border-[#D9D9D9] dark:border-[#125D72] flex items-center justify-between gap-3 shadow-sm"
+                                                        >
+                                                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                                                {memberSelfie && (
+                                                                    <img
+                                                                        src={memberSelfie}
+                                                                        alt={`Swafoto ${m.name}`}
+                                                                        className="w-11 h-11 rounded-xl object-cover border border-[#14A2BA] shrink-0 bg-zinc-900"
+                                                                    />
+                                                                )}
+                                                                <div className="min-w-0 flex-1">
+                                                                    <div className="flex items-center gap-1.5">
+                                                                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] dark:bg-[#125D72] dark:text-white">
+                                                                            #{idx + 1}
+                                                                        </span>
+                                                                        <p className="text-xs font-bold text-[#125D72] dark:text-white truncate">
+                                                                            {m.name}
+                                                                        </p>
+                                                                    </div>
+                                                                    <p className="text-[10px] text-[#14A2BA] font-semibold mt-0.5">
+                                                                        Tanda Tangan Sah: {m.is_leader ? 'Ketua' : 'Anggota'}
+                                                                    </p>
+                                                                </div>
                                                             </div>
-                                                            <p className="text-[10px] text-[#14A2BA] font-semibold mt-0.5">
-                                                                Tanda Tangan Sah: {m.is_leader ? 'Ketua' : 'Anggota'}
-                                                            </p>
-                                                        </div>
 
-                                                        {/* Individual Signature Preview Box (White Background with Dark Ink) */}
-                                                        <div className="w-28 h-12 bg-white rounded-xl border border-[#D9D9D9] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
-                                                            {m.signature_base64 ? (
-                                                                <img
-                                                                    src={m.signature_base64}
-                                                                    alt={`TTD ${m.name}`}
-                                                                    className="max-h-full max-w-full object-contain"
-                                                                />
-                                                            ) : (
-                                                                <span className="text-[10px] text-zinc-400 italic">Tanpa TTD</span>
-                                                            )}
+                                                            {/* Individual Signature Preview Box (White Background with Dark Ink) */}
+                                                            <div className="w-28 h-12 bg-white rounded-xl border border-[#D9D9D9] p-1 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm">
+                                                                {m.signature_base64 ? (
+                                                                    <img
+                                                                        src={m.signature_base64}
+                                                                        alt={`TTD ${m.name}`}
+                                                                        className="max-h-full max-w-full object-contain"
+                                                                    />
+                                                                ) : (
+                                                                    <span className="text-[10px] text-zinc-400 italic">Tanpa TTD</span>
+                                                                )}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </div>
 

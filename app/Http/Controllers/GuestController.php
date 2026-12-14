@@ -127,9 +127,11 @@ class GuestController extends Controller
             'visitor_count' => ['required', 'integer', 'min:1', 'max:100'],
             'purpose' => ['required', 'string'],
             'signature_base64' => ['required', 'string', 'min:50'],
+            'selfie_base64' => ['nullable', 'string'],
             'members' => ['nullable', 'array'],
             'members.*.name' => ['required_with:members', 'string', 'max:255'],
             'members.*.signature_base64' => ['required_with:members', 'string', 'min:50'],
+            'members.*.selfie_base64' => ['nullable', 'string'],
         ], [
             'visitor_name.required' => 'Nama lengkap wajib diisi.',
             'institution.required' => 'Instansi / Asal wajib diisi.',
@@ -164,6 +166,9 @@ class GuestController extends Controller
         $primarySignature = !empty($validated['members'][0]['signature_base64'])
             ? $validated['members'][0]['signature_base64']
             : $validated['signature_base64'];
+        $primarySelfie = !empty($validated['members'][0]['selfie_base64'])
+            ? $validated['members'][0]['selfie_base64']
+            : ($validated['selfie_base64'] ?? null);
 
         $visit = Visit::create([
             'office_location_id' => $location->id,
@@ -177,6 +182,7 @@ class GuestController extends Controller
             'visitor_count' => $validated['visitor_count'],
             'purpose' => $validated['purpose'],
             'signature_base64' => $primarySignature,
+            'selfie_base64' => $primarySelfie,
             'slot_time' => Carbon::now()->setTimezone('Asia/Makassar')->format('H:i') . ' WITA',
             'status' => 'checked_in',
             'check_in_time' => Carbon::now(), // Realtime timestamp
@@ -189,6 +195,7 @@ class GuestController extends Controller
                     'visit_id' => $visit->id,
                     'name' => $member['name'],
                     'signature_base64' => $member['signature_base64'],
+                    'selfie_base64' => $member['selfie_base64'] ?? ($index === 0 ? $primarySelfie : null),
                     'is_leader' => ($index === 0),
                 ]);
             }
@@ -197,6 +204,7 @@ class GuestController extends Controller
                 'visit_id' => $visit->id,
                 'name' => $visit->visitor_name,
                 'signature_base64' => $visit->signature_base64,
+                'selfie_base64' => $visit->selfie_base64,
                 'is_leader' => true,
             ]);
         }

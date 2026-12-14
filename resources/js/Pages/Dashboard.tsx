@@ -221,17 +221,19 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
     const [selectedSignature, setSelectedSignature] = useState<{
         visitorName: string;
         ticketCode: string;
-        members: { name: string; signature_base64: string; is_leader: boolean }[];
+        selfieBase64?: string | null;
+        members: { name: string; signature_base64: string; selfie_base64?: string | null; is_leader: boolean }[];
     } | null>(null);
 
     const openSignatureModal = (visit: Visit) => {
         const members = (visit.members && visit.members.length > 0)
             ? visit.members
-            : [{ id: 1, visit_id: visit.id, name: visit.visitor_name, signature_base64: visit.signature_base64, is_leader: true }];
+            : [{ id: 1, visit_id: visit.id, name: visit.visitor_name, signature_base64: visit.signature_base64, selfie_base64: visit.selfie_base64, is_leader: true }];
 
         setSelectedSignature({
             visitorName: visit.visitor_name,
             ticketCode: visit.ticket_code,
+            selfieBase64: visit.selfie_base64,
             members: members,
         });
     };
@@ -699,15 +701,33 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                         <tr key={visit.id} className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 transition-colors">
                                             {/* Kode & Tamu */}
                                             <td className="py-3.5 px-4">
-                                                <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 block">
-                                                    {visit.ticket_code}
-                                                </span>
-                                                <span className="font-bold text-zinc-900 dark:text-white block mt-0.5">
-                                                    {visit.visitor_name}
-                                                </span>
-                                                <span className="text-[11px] text-zinc-400 block">
-                                                    {visit.visitor_count} Orang rombongan
-                                                </span>
+                                                <div className="flex items-center gap-3">
+                                                    {visit.selfie_base64 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openSignatureModal(visit)}
+                                                            className="shrink-0 rounded-xl overflow-hidden border border-[#14A2BA]/50 hover:border-[#125D72] transition-all shadow-sm"
+                                                            title="Klik untuk memperbesar swafoto & tanda tangan"
+                                                        >
+                                                            <img
+                                                                src={visit.selfie_base64}
+                                                                alt={`Swafoto ${visit.visitor_name}`}
+                                                                className="w-10 h-10 object-cover bg-zinc-900"
+                                                            />
+                                                        </button>
+                                                    )}
+                                                    <div>
+                                                        <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 block">
+                                                            {visit.ticket_code}
+                                                        </span>
+                                                        <span className="font-bold text-zinc-900 dark:text-white block mt-0.5">
+                                                            {visit.visitor_name}
+                                                        </span>
+                                                        <span className="text-[11px] text-zinc-400 block">
+                                                            {visit.visitor_count} Orang rombongan
+                                                        </span>
+                                                    </div>
+                                                </div>
                                             </td>
 
                                             {/* Instansi & Kontak */}
@@ -865,13 +885,23 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                         )}
                                     </div>
 
-                                    <div>
-                                        <h4 className="text-sm font-bold text-zinc-900 dark:text-white">
-                                            {visit.visitor_name}
-                                        </h4>
-                                        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                                            {visit.institution} • {visit.phone_number}
-                                        </p>
+                                    <div className="flex items-center gap-3">
+                                        {visit.selfie_base64 && (
+                                            <img
+                                                src={visit.selfie_base64}
+                                                alt={`Swafoto ${visit.visitor_name}`}
+                                                onClick={() => openSignatureModal(visit)}
+                                                className="w-12 h-12 rounded-xl object-cover border border-[#14A2BA]/50 shrink-0 cursor-pointer bg-zinc-900"
+                                            />
+                                        )}
+                                        <div className="min-w-0">
+                                            <h4 className="text-sm font-bold text-zinc-900 dark:text-white truncate">
+                                                {visit.visitor_name}
+                                            </h4>
+                                            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 truncate">
+                                                {visit.institution} • {visit.phone_number}
+                                            </p>
+                                        </div>
                                     </div>
 
                                     <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 text-xs space-y-1">
@@ -1001,45 +1031,61 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                             </span>
                         </div>
 
-                        {/* List of Member Signatures */}
+                        {/* List of Member Signatures & Per-Member Selfies */}
                         <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-left">
-                            {selectedSignature.members.map((m, idx) => (
-                                <div key={idx} className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-5 h-5 rounded-md bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">
-                                                {idx + 1}
-                                            </span>
-                                            <div>
-                                                <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
-                                                    {m.name}
-                                                </h4>
-                                                <p className="text-[10px] text-brand-600 dark:text-brand-400 font-medium">
-                                                    {m.is_leader ? 'Ketua Rombongan' : 'Anggota Rombongan'}
-                                                </p>
+                            {selectedSignature.members.map((m, idx) => {
+                                const memberSelfie = m.selfie_base64 || (m.is_leader ? selectedSignature.selfieBase64 : null);
+                                return (
+                                    <div key={idx} className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <span className="w-5 h-5 rounded-md bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">
+                                                    {idx + 1}
+                                                </span>
+                                                <div>
+                                                    <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                                                        {m.name}
+                                                    </h4>
+                                                    <p className="text-[10px] text-brand-600 dark:text-brand-400 font-medium">
+                                                        {m.is_leader ? 'Ketua Rombongan' : 'Anggota Rombongan'}
+                                                    </p>
+                                                </div>
                                             </div>
+
+                                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1">
+                                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                                Sah
+                                            </span>
                                         </div>
 
-                                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold inline-flex items-center gap-1">
-                                            <CheckCircle2 className="w-3.5 h-3.5" />
-                                            Sah
-                                        </span>
-                                    </div>
+                                        {/* Selfie & Signature Side-by-Side */}
+                                        <div className="flex items-stretch gap-2.5">
+                                            {memberSelfie && (
+                                                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl overflow-hidden border border-[#14A2BA]/50 shrink-0 bg-zinc-900 shadow-sm">
+                                                    <img
+                                                        src={memberSelfie}
+                                                        alt={`Swafoto ${m.name}`}
+                                                        className="w-full h-full object-cover"
+                                                    />
+                                                </div>
+                                            )}
 
-                                    {/* Signature Display Box - Pure White Paper Surface with Solid Ink */}
-                                    <div className="w-full h-32 bg-white rounded-xl border border-zinc-300 p-2 flex items-center justify-center overflow-hidden shadow-sm">
-                                        {m.signature_base64 ? (
-                                            <img
-                                                src={m.signature_base64}
-                                                alt={`TTD ${m.name}`}
-                                                className="max-h-full max-w-full object-contain filter contrast-125"
-                                            />
-                                        ) : (
-                                            <span className="text-xs text-zinc-400 italic">Tanpa TTD</span>
-                                        )}
+                                            {/* Signature Display Box - Pure White Paper Surface with Solid Ink */}
+                                            <div className="flex-1 min-h-[7rem] bg-white rounded-xl border border-zinc-300 p-2 flex items-center justify-center overflow-hidden shadow-sm">
+                                                {m.signature_base64 ? (
+                                                    <img
+                                                        src={m.signature_base64}
+                                                        alt={`TTD ${m.name}`}
+                                                        className="max-h-28 max-w-full object-contain filter contrast-125"
+                                                    />
+                                                ) : (
+                                                    <span className="text-xs text-zinc-400 italic">Tanpa TTD</span>
+                                                )}
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
 
                         <button

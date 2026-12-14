@@ -787,4 +787,62 @@ class GuestBookTest extends TestCase
         // Bersihkan file dummy setelah test selesai
         OfficeLocation::deleteStoredLogo($lopana->logo_url);
     }
+
+    public function test_guest_can_submit_selfie_during_check_in(): void
+    {
+        $headOffice = OfficeLocation::headOffice();
+        $division = Division::create([
+            'office_location_id' => $headOffice->id,
+            'division_name' => 'Bidang Operasi',
+            'room_location' => 'Lantai 2',
+            'is_active' => true,
+        ]);
+
+        $fakeSignature = 'data:image/png;base64,' . str_repeat('A', 60);
+        $fakeSelfieLeader = 'data:image/jpeg;base64,' . str_repeat('B', 80);
+        $fakeSelfieMember = 'data:image/jpeg;base64,' . str_repeat('C', 80);
+
+        $response = $this->post(route('guest.check-in.store'), [
+            'visitor_name' => 'Budi Swafoto',
+            'institution' => 'PT Mitra Energi',
+            'phone_number' => '081234567890',
+            'division_id' => $division->id,
+            'visit_zone' => 'biru',
+            'visitor_count' => 2,
+            'purpose' => 'Koordinasi teknis gardu',
+            'signature_base64' => $fakeSignature,
+            'selfie_base64' => $fakeSelfieLeader,
+            'members' => [
+                [
+                    'name' => 'Budi Swafoto',
+                    'signature_base64' => $fakeSignature,
+                    'selfie_base64' => $fakeSelfieLeader,
+                ],
+                [
+                    'name' => 'Ani Anggota',
+                    'signature_base64' => $fakeSignature,
+                    'selfie_base64' => $fakeSelfieMember,
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('visits', [
+            'visitor_name' => 'Budi Swafoto',
+            'selfie_base64' => $fakeSelfieLeader,
+        ]);
+
+        $this->assertDatabaseHas('visit_members', [
+            'name' => 'Budi Swafoto',
+            'selfie_base64' => $fakeSelfieLeader,
+            'is_leader' => true,
+        ]);
+
+        $this->assertDatabaseHas('visit_members', [
+            'name' => 'Ani Anggota',
+            'selfie_base64' => $fakeSelfieMember,
+            'is_leader' => false,
+        ]);
+    }
 }
