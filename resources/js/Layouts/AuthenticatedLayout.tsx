@@ -67,7 +67,7 @@ export default function Authenticated({
                                     </div>
                                     <div className="hidden md:block">
                                         <span className="font-extrabold text-sm tracking-tight text-zinc-900 dark:text-white block leading-tight">
-                                            PT PLN (Persero)
+                                            {!isSuperAdmin && !isHeadOffice ? 'PT PLN (Persero) UPT Manado' : 'PT PLN (Persero)'}
                                         </span>
                                         <span className="text-[10px] text-[#125D72] dark:text-[#14A2BA] font-bold block">
                                             {brandLocationLabel}

@@ -3,6 +3,7 @@ import React from 'react';
 interface PlnBrandHeaderProps {
     size?: 'sm' | 'md' | 'lg' | 'xl';
     showTitle?: boolean;
+    title?: string;
     subtitle?: string;
     unitLogoUrl?: string | null;
     variant?: 'auto' | 'dark' | 'light';
@@ -13,6 +14,7 @@ interface PlnBrandHeaderProps {
 export default function PlnBrandHeader({
     size = 'md',
     showTitle = true,
+    title,
     subtitle = 'Unit Pelaksana Transmisi Manado',
     unitLogoUrl,
     variant = 'auto',
@@ -22,6 +24,9 @@ export default function PlnBrandHeader({
     const isLight = variant === 'light';
     const isAuto = variant === 'auto';
     const resolvedUnitLogo = unitLogoUrl || '/images/Logo_UPT_Manado.png';
+    const resolvedTitle = title ?? (subtitle === 'Unit Pelaksana Transmisi Manado'
+        ? 'PT PLN (Persero)'
+        : 'PT PLN (Persero) UPT Manado');
 
     const logoSizes = {
         sm: { pln: 'h-7', upt: 'h-6' },
@@ -76,7 +81,7 @@ export default function PlnBrandHeader({
                                     : 'text-white'
                         }`}
                     >
-                        PT PLN (Persero)
+                        {resolvedTitle}
                     </h2>
                     <p
                         className={`font-semibold tracking-wide truncate ${
