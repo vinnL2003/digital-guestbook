@@ -6,6 +6,7 @@ use App\Models\Division;
 use App\Models\OfficeLocation;
 use App\Models\SiteSetting;
 use App\Models\Visit;
+use App\Models\VisitMember;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -53,7 +54,7 @@ class GuestController extends Controller
         $port = request()->getPort();
         $portSuffix = ($port && $port != 80 && $port != 443) ? ":{$port}" : '';
         $qrHost = in_array($host, ['localhost', '127.0.0.1']) ? '192.168.1.25' : $host;
-        $checkInUrl = request()->getScheme() . "://{$qrHost}{$portSuffix}" . $location->checkInPath();
+        $checkInUrl = request()->getScheme()."://{$qrHost}{$portSuffix}".$location->checkInPath();
 
         return Inertia::render('Welcome', [
             'setting' => $setting,
@@ -160,13 +161,13 @@ class GuestController extends Controller
         $ticketCode = Visit::generateTicketCode();
 
         // Primary visitor name and signature (leader / first member)
-        $primaryName = !empty($validated['members'][0]['name'])
+        $primaryName = ! empty($validated['members'][0]['name'])
             ? $validated['members'][0]['name']
             : $validated['visitor_name'];
-        $primarySignature = !empty($validated['members'][0]['signature_base64'])
+        $primarySignature = ! empty($validated['members'][0]['signature_base64'])
             ? $validated['members'][0]['signature_base64']
             : $validated['signature_base64'];
-        $primarySelfie = !empty($validated['members'][0]['selfie_base64'])
+        $primarySelfie = ! empty($validated['members'][0]['selfie_base64'])
             ? $validated['members'][0]['selfie_base64']
             : ($validated['selfie_base64'] ?? null);
 
@@ -183,15 +184,15 @@ class GuestController extends Controller
             'purpose' => $validated['purpose'],
             'signature_base64' => $primarySignature,
             'selfie_base64' => $primarySelfie,
-            'slot_time' => Carbon::now()->setTimezone('Asia/Makassar')->format('H:i') . ' WITA',
+            'slot_time' => Carbon::now()->setTimezone('Asia/Makassar')->format('H:i').' WITA',
             'status' => 'checked_in',
             'check_in_time' => Carbon::now(), // Realtime timestamp
         ]);
 
         // Save individual group members
-        if (!empty($validated['members']) && is_array($validated['members'])) {
+        if (! empty($validated['members']) && is_array($validated['members'])) {
             foreach ($validated['members'] as $index => $member) {
-                \App\Models\VisitMember::create([
+                VisitMember::create([
                     'visit_id' => $visit->id,
                     'name' => $member['name'],
                     'signature_base64' => $member['signature_base64'],
@@ -200,7 +201,7 @@ class GuestController extends Controller
                 ]);
             }
         } else {
-            \App\Models\VisitMember::create([
+            VisitMember::create([
                 'visit_id' => $visit->id,
                 'name' => $visit->visitor_name,
                 'signature_base64' => $visit->signature_base64,
@@ -303,7 +304,7 @@ class GuestController extends Controller
             ->where('ticket_code', $ticketCode)
             ->first();
 
-        if (!$visit) {
+        if (! $visit) {
             return back()->with('error', "Kode ID Tiket '{$ticketCode}' tidak ditemukan pada lokasi {$location->name}.");
         }
 
@@ -355,7 +356,7 @@ class GuestController extends Controller
             ->first();
 
         // 2. Jika tidak ketemu, cari berdasarkan Nomor WhatsApp/HP (7 hari terakhir pada lokasi ini)
-        if (!$visit) {
+        if (! $visit) {
             $canonicalInput = $this->canonicalizePhone($rawQuery);
 
             if (strlen($canonicalInput) >= 6) {
@@ -371,7 +372,7 @@ class GuestController extends Controller
             }
         }
 
-        if (!$visit) {
+        if (! $visit) {
             return back()->withErrors([
                 'query' => "E-Badge tidak ditemukan di {$location->name}. Pastikan Nomor WhatsApp/HP atau Kode Tiket sesuai dengan data pendaftaran Anda.",
             ]);

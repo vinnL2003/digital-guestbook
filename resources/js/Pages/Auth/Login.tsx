@@ -53,22 +53,22 @@ export default function Login({
             : route('guest.welcome');
 
     const portalBadgeLabel = isMasterPortal
-        ? 'Portal Admin Master • Semua Kantor & Gardu Induk'
+        ? 'Portal Admin Master • Semua Kantor & ULTG'
         : isSubstationPortal && location
             ? `Portal Petugas & Admin • ${location.name}`
             : `Portal Petugas & Admin • ${location?.name || 'Kantor Induk UPT Manado'}`;
 
     const layoutSubtitle = isMasterPortal
-        ? 'Administrator Master • UPT & Gardu Induk'
+        ? 'Administrator Master • UPT & ULTG'
         : isSubstationPortal && location
-            ? `${location.name} • ${location.ultg || 'UPT Manado'}`
+            ? (location.ultg && location.ultg !== location.name ? `${location.name} • ${location.ultg}` : location.name)
             : 'Unit Pelaksana Transmisi Manado';
 
     const portalTitle = isMasterPortal
         ? 'Masuk Admin Master'
         : isSubstationPortal && location
             ? `Masuk ${location.name}`
-            : 'Masuk Sistem Buku Tamu';
+            : 'Masuk SINTESA';
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -84,6 +84,14 @@ export default function Login({
 
             {/* Header Content */}
             <div className="mb-6 text-center space-y-1.5">
+                <div className="pb-1">
+                    <span className="text-2xl font-black tracking-[0.08em] text-[#125D72] dark:text-[#EFE62F] block leading-none">
+                        SINTESA
+                    </span>
+                    <span className="text-[10px] font-bold tracking-wider uppercase text-[#14A2BA] dark:text-[#E7F6F9]/80 block mt-1">
+                        Sistem Informasi Tamu Elektronik &amp; Security Access
+                    </span>
+                </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE62F] text-[#125D72] border border-[#125D72]/15 dark:bg-[#14A2BA]/15 dark:border-[#14A2BA]/40 dark:text-[#E7F6F9] text-[11px] font-bold">
                     {isMasterPortal ? (
                         <ShieldCheck className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F]" />
@@ -97,7 +105,7 @@ export default function Login({
                 </h1>
                 <p className="text-xs text-zinc-600 dark:text-[#E7F6F9]/75">
                     {isMasterPortal
-                        ? 'Khusus pengelolaan daftar kantor UPT, Gardu Induk, dan akun admin.'
+                        ? 'Khusus pengelolaan daftar kantor UPT, ULTG, dan akun admin.'
                         : isSubstationPortal && location
                             ? `Gunakan akun Admin atau Operator resmi ${location.name}.`
                             : 'Silakan masukkan email dan kata sandi akun kantor Anda.'}
@@ -267,7 +275,7 @@ export default function Login({
                             className="inline-flex items-center gap-1 text-[11px] text-[#125D72] dark:text-[#EFE62F]/85 hover:text-[#14A2BA] dark:hover:text-[#EFE62F] font-semibold transition-colors"
                         >
                             <ShieldCheck className="w-3 h-3" />
-                            <span>Masuk sebagai Admin Master (Pengelola Kantor & GI)</span>
+                            <span>Masuk sebagai Admin Master (Pengelola Kantor & ULTG)</span>
                         </Link>
                     )}
 

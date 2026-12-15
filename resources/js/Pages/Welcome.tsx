@@ -30,10 +30,12 @@ export default function Welcome({ auth, setting, location }: PageProps<WelcomePr
     const { isDark } = useTheme();
     const isSubstation = Boolean(location && !location.is_head_office);
     const locationTitle = isSubstation && location ? location.name : (location?.name || 'PT PLN (Persero) UPT Manado');
-    const headerSubtitle = isSubstation && location ? `${location.name} • ${location.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const headerSubtitle = isSubstation && location
+        ? (location.ultg && location.ultg !== location.name ? `${location.name} • ${location.ultg}` : location.name)
+        : 'Unit Pelaksana Transmisi Manado';
     const welcomeHeading = location?.welcome_title
         ? location.welcome_title
-        : (setting.welcome_title || 'Buku Tamu Digital PT PLN (Persero) UPT Manado');
+        : (setting.welcome_title || 'SINTESA — PT PLN (Persero) UPT Manado');
     const welcomeSubheading = location?.welcome_subtitle
         ? location.welcome_subtitle
         : (setting.welcome_subtitle || 'Selamat datang di Kantor PT PLN (Persero) Unit Pelaksana Transmisi Manado. Silakan lakukan pencatatan kehadiran kunjungan Anda dengan menekan tombol di bawah ini.');
@@ -86,7 +88,7 @@ export default function Welcome({ auth, setting, location }: PageProps<WelcomePr
 
     return (
         <>
-            <Head title={`Selamat Datang - ${locationTitle}`} />
+            <Head title={`SINTESA - ${locationTitle}`} />
 
             <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white">
                 {/* Top Official PLN Palette Ribbon */}
@@ -170,10 +172,10 @@ export default function Welcome({ auth, setting, location }: PageProps<WelcomePr
 
                 {/* Main Hero Section */}
                 <main className="relative z-10 flex-1 flex items-center justify-center p-6 md:p-12">
-                    <div className="max-w-2xl w-full text-center space-y-8 my-auto">
+                    <div className="max-w-2xl w-full text-center space-y-6 sm:space-y-7 my-auto">
                         
-                        {/* PLN Yellow + Teal Badge Callout */}
-                        <PageReveal delay={80}>
+                        {/* SINTESA Hero Brand Highlight */}
+                        <PageReveal delay={80} className="space-y-3">
                             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#EFE62F] text-[#125D72] border border-[#125D72]/15 dark:bg-[#14A2BA]/15 dark:border-[#14A2BA]/40 dark:text-[#E7F6F9] text-xs font-extrabold backdrop-blur-sm shadow-sm">
                                 <Zap className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F] animate-pulse" />
                                 <span>
@@ -182,14 +184,33 @@ export default function Welcome({ auth, setting, location }: PageProps<WelcomePr
                                         : 'PT PLN (Persero) • Unit Pelaksana Transmisi Manado'}
                                 </span>
                             </div>
+
+                            <div className="space-y-2 pt-1">
+                                <h1 className="text-5xl sm:text-7xl font-black tracking-[0.06em] text-[#125D72] dark:text-white leading-none drop-shadow-sm">
+                                    SINTESA
+                                </h1>
+                                <div className="h-1.5 w-28 sm:w-36 mx-auto rounded-full pln-ribbon-flow shadow-sm" />
+                                <div className="pt-1">
+                                    <span className="inline-flex flex-wrap items-center justify-center px-4 py-1.5 rounded-2xl bg-white/85 dark:bg-[#0B3543]/85 border-2 border-[#14A2BA]/40 dark:border-[#14A2BA]/45 shadow-sm text-xs sm:text-sm font-semibold text-zinc-700 dark:text-[#E7F6F9] backdrop-blur-sm">
+                                        <span>
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">S</strong>istem{' '}
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">In</strong>formasi{' '}
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">T</strong>amu{' '}
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">E</strong>lektronik &amp;{' '}
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">S</strong>ecurity{' '}
+                                            <strong className="font-black text-[#125D72] dark:text-[#EFE62F]">A</strong>ccess
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
                         </PageReveal>
 
                         {/* Title & Subtitle */}
-                        <PageReveal delay={180} className="space-y-4">
-                            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#125D72] dark:text-white tracking-tight leading-tight">
+                        <PageReveal delay={180} className="space-y-3">
+                            <h2 className="text-xl sm:text-3xl font-extrabold text-[#125D72] dark:text-[#E7F6F9] tracking-tight leading-snug">
                                 {welcomeHeading}
                             </h2>
-                            <p className="text-base sm:text-lg text-zinc-600 dark:text-[#E7F6F9]/85 max-w-lg mx-auto leading-relaxed font-normal">
+                            <p className="text-sm sm:text-base text-zinc-600 dark:text-[#E7F6F9]/85 max-w-lg mx-auto leading-relaxed font-normal">
                                 {welcomeSubheading}
                             </p>
 
@@ -262,7 +283,7 @@ export default function Welcome({ auth, setting, location }: PageProps<WelcomePr
                 {/* Footer */}
                 <footer className="relative z-10 border-t border-[#D9D9D9] dark:border-[#125D72]/50 bg-[#E7F6F9]/60 dark:bg-[#061E27]/95 px-6 py-4 text-center text-xs text-zinc-600 dark:text-[#E7F6F9]/70">
                     <p>
-                        © {new Date().getFullYear()} PT PLN (Persero) UPT Manado — Sistem Buku Tamu Digital • Listrik untuk Kehidupan yang Lebih Baik
+                        © {new Date().getFullYear()} SINTESA — PT PLN (Persero) UPT Manado • Sistem Informasi Tamu Elektronik &amp; Security Access
                     </p>
                 </footer>
             </div>

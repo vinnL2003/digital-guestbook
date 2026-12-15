@@ -3,21 +3,21 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import { Division, OfficeLocation, PageProps, SiteSetting, Visit } from '@/types';
 import { getVisitZone } from '@/lib/zones';
-import { 
+import {
     User,
-    Users, 
-    UserCheck, 
-    Clock, 
-    Search, 
-    Filter, 
-    Download, 
-    FileSpreadsheet, 
-    FileText, 
-    CheckCircle2, 
-    Eye, 
-    LogOut, 
-    Trash2, 
-    Building2, 
+    Users,
+    UserCheck,
+    Clock,
+    Search,
+    Filter,
+    Download,
+    FileSpreadsheet,
+    FileText,
+    CheckCircle2,
+    Eye,
+    LogOut,
+    Trash2,
+    Building2,
     Calendar,
     X,
     Maximize2,
@@ -87,7 +87,7 @@ const formatDateTimeWITA = (dateString?: string | null) => {
 export default function Dashboard({ auth, visits, filters, stats, divisions, setting, location, initialFingerprint }: PageProps<DashboardProps>) {
     const isSubstation = Boolean(location && !location.is_head_office);
     const activeLocationLabel = isSubstation && location
-        ? `${location.name} • ${location.ultg || 'UPT Manado'}`
+        ? `UPT Manado • ${location.name}`
         : 'PT PLN (Persero) UPT Manado';
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
@@ -286,39 +286,129 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
         }
     };
 
-    // Export to Excel
+    // Export to Excel (Structured report with title, metadata, auto-fit columns & autofilter)
     const handleExportExcel = () => {
-        const rows = visits.data.map((v, i) => {
-            const memberNames = v.members && v.members.length > 0 
-                ? v.members.map(m => m.name).join(', ') 
+        const targetColumnLabel = isSubstation ? 'TL GI Tujuan' : 'Divisi Tujuan';
+        const unitLabel = isSubstation && location ? `UPT Manado - ${location.name}` : 'Kantor Induk UPT Manado';
+        const periodeLabel = allDates ? 'Semua Periode' : `Tanggal ${date || '-'}`;
+        const printedAt = formatDateTimeWITA(new Date().toISOString());
+
+        const headers = [
+            'No',
+            'Kode Tiket',
+            'Nama Pengunjung',
+            'Daftar Rombongan',
+            'Instansi / Asal',
+            'Nomor HP',
+            targetColumnLabel,
+            'Pihak yang Ditemui',
+            'Zona Kunjungan',
+            'Jumlah Tamu',
+            'Keperluan',
+            'Waktu Masuk (WITA)',
+            'Waktu Keluar (WITA)',
+            'Status',
+        ];
+
+        const dataRows = visits.data.map((v, i) => {
+            const memberNames = v.members && v.members.length > 0
+                ? v.members.map((m) => m.name).join(', ')
                 : v.visitor_name;
 
-            return {
-                'No': i + 1,
-                'Kode Tiket': v.ticket_code,
-                'Nama Pengunjung': v.visitor_name,
-                'Daftar Rombongan': memberNames,
-                'Instansi/Asal': v.institution,
-                'Nomor HP': v.phone_number,
-                'Divisi Tujuan': v.destination_person ? `${v.division?.division_name || '-'} (Menemui: ${v.destination_person})` : (v.division?.division_name || '-'),
-                'Pihak yang Ditemui': v.destination_person || '-',
-                'Zona Kunjungan': getVisitZone(v.visit_zone).label,
-                'Jumlah Tamu': v.visitor_count,
-                'Keperluan': v.purpose,
-                'Waktu Masuk': formatDateTimeWITA(v.check_in_time),
-                'Waktu Keluar': v.check_out_time ? formatDateTimeWITA(v.check_out_time) : '-',
-                'Status': v.status === 'checked_in' ? 'Sedang Berkunjung' : 'Selesai',
-            };
+            return [
+                i + 1,
+                v.ticket_code,
+                v.visitor_name,
+                memberNames,
+                v.institution,
+                v.phone_number,
+                v.destination_person
+                    ? `${v.division?.division_name || '-'} (Menemui: ${v.destination_person})`
+                    : (v.division?.division_name || '-'),
+                v.destination_person || '-',
+                getVisitZone(v.visit_zone).label,
+                v.visitor_count,
+                v.purpose,
+                formatDateTimeWITA(v.check_in_time),
+                v.check_out_time ? formatDateTimeWITA(v.check_out_time) : '-',
+                v.status === 'checked_in' ? 'Sedang Berkunjung' : 'Selesai',
+            ];
         });
 
-        const ws = XLSX.utils.json_to_sheet(rows);
+        const totalPeople = visits.data.reduce((sum, v) => sum + (v.visitor_count || 1), 0);
+        const summaryRow = [
+            '',
+            'TOTAL',
+            `${visits.data.length} Kunjungan`,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            totalPeople,
+            'Total Tamu Tercatat (Orang)',
+            '',
+            '',
+            '',
+        ];
+
+        const aoa = [
+            ['LAPORAN REKAPITULASI SINTESA — PT PLN (PERSERO) UPT MANADO'],
+            [`Unit Kerja: ${unitLabel}   |   Periode: ${periodeLabel}   |   Dicetak: ${printedAt}`],
+            [],
+            headers,
+            ...dataRows,
+            [],
+            summaryRow,
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const lastColIndex = headers.length - 1;
+        const headerRowIdx = 3; // 0-indexed row 4
+        const lastDataRowIdx = headerRowIdx + dataRows.length;
+
+        // Merge title & subtitle across all table columns
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: lastColIndex } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: lastColIndex } },
+        ];
+
+        // Enable Excel AutoFilter on table header row
+        ws['!autofilter'] = {
+            ref: XLSX.utils.encode_range({
+                s: { r: headerRowIdx, c: 0 },
+                e: { r: Math.max(headerRowIdx, lastDataRowIdx), c: lastColIndex },
+            }),
+        };
+
+        // Auto-fit column widths based on headers and data
+        ws['!cols'] = headers.map((header, colIdx) => {
+            const maxDataLen = dataRows.reduce((max, row) => {
+                const val = row[colIdx] !== null && row[colIdx] !== undefined ? String(row[colIdx]) : '';
+                return Math.max(max, val.length);
+            }, header.length);
+            const width = Math.min(42, Math.max(colIdx === 0 ? 5 : 12, maxDataLen + 3));
+            return { wch: width };
+        });
+
+        // Comfortable row heights for title & table header
+        ws['!rows'] = [
+            { hpt: 24 },
+            { hpt: 18 },
+            { hpt: 10 },
+            { hpt: 22 },
+        ];
+
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Data Kunjungan');
-        XLSX.writeFile(wb, `Laporan-Buku-Tamu-${date || 'Rekap'}.xlsx`);
+        const fileUnit = isSubstation && location ? location.slug : 'upt-manado';
+        XLSX.writeFile(wb, `Laporan-Buku-Tamu-${fileUnit}-${allDates ? 'Semua' : (date || 'Rekap')}.xlsx`);
     };
 
     // Export to PDF with embedded signature image per PRD acceptance criteria
     const handleExportPdf = () => {
+        const targetColumnLabel = isSubstation ? 'TL GI Tujuan' : 'Divisi Tujuan';
         const doc = new jsPDF({
             orientation: 'landscape',
             unit: 'mm',
@@ -350,7 +440,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
 
         autoTable(doc, {
             startY: 26,
-            head: [['No', 'Kode', 'Nama Tamu', 'Instansi', 'No. HP', 'Divisi Tujuan', 'Jml', 'Jam Masuk (WITA)', 'Status', 'Bukti Tanda Tangan']],
+            head: [['No', 'Kode', 'Nama Tamu', 'Instansi', 'No. HP', targetColumnLabel, 'Jml', 'Jam Masuk (WITA)', 'Status', 'Bukti Tanda Tangan']],
             body: tableData,
             theme: 'grid',
             headStyles: {
@@ -453,13 +543,13 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                             </button>
                         </div>
 
-                        {/* Quick navigation to Division & CMS */}
+                        {/* Quick navigation to Division / TL GI & CMS */}
                         <Link
                             href={route('admin.divisions.index')}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-all"
                         >
                             <Building2 className="w-3.5 h-3.5 text-brand-500" />
-                            <span>Master Divisi</span>
+                            <span>{isSubstation ? 'Master TL Gardu Induk' : 'Master Divisi'}</span>
                         </Link>
                         {auth.user.role === 'admin' && (
                             <Link
@@ -474,7 +564,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 </div>
             }
         >
-            <Head title={`Dasbor Pantauan Tamu - ${isSubstation && location ? location.name : 'PT PLN (Persero) UPT Manado'}`} />
+            <Head title={`Dasbor SINTESA - ${isSubstation && location ? location.name : 'PT PLN (Persero) UPT Manado'}`} />
 
             <div className="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
@@ -543,7 +633,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                 {/* Filter & Export Controls Card */}
                 <div className="bg-white dark:bg-zinc-900 border-2 border-[#14A2BA]/35 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
                     <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-                        
+
                         {/* Instant Search Bar */}
                         <form onSubmit={handleSearchSubmit} className="relative flex-1 max-w-md">
                             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
@@ -607,26 +697,28 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                 setStatus(e.target.value);
                                 handleFilterChange({ status: e.target.value });
                             }}
-                            className="py-1.5 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                            className="py-1.5 pl-3 pr-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                         >
                             <option value="">Semua Status</option>
                             <option value="checked_in">Sedang Berkunjung (Aktif)</option>
                             <option value="checked_out">Selesai (Sudah Check-Out)</option>
                         </select>
 
-                        {/* Division Filter */}
+                        {/* Division / Gardu Induk Filter */}
                         <select
                             value={divisionId}
                             onChange={(e) => {
                                 setDivisionId(e.target.value);
                                 handleFilterChange({ division_id: e.target.value });
                             }}
-                            className="py-1.5 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                            className="py-1.5 pl-3 pr-9 min-w-[190px] rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                         >
-                            <option value="">Semua Divisi Tujuan</option>
+                            <option value="">{isSubstation ? 'Semua Gardu Induk' : 'Semua Divisi Tujuan'}</option>
                             {divisions.map((div) => (
                                 <option key={div.id} value={div.id}>
-                                    {div.division_name}
+                                    {isSubstation && div.pic_name && !div.division_name.toLowerCase().includes('lainnya')
+                                        ? `${div.division_name} (${div.pic_name})`
+                                        : div.division_name}
                                 </option>
                             ))}
                         </select>
@@ -653,7 +745,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                     setDate(val);
                                     handleFilterChange({ date: val });
                                 }}
-                                className="py-1.5 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-40"
+                                className="py-1.5 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-40 [color-scheme:light] dark:[color-scheme:dark]"
                             />
 
                             <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
@@ -681,7 +773,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                 <tr>
                                     <th className="py-3.5 px-4">Kode & Tamu</th>
                                     <th className="py-3.5 px-4">Instansi & Kontak</th>
-                                    <th className="py-3.5 px-4">Divisi & Keperluan</th>
+                                    <th className="py-3.5 px-4">{isSubstation ? 'Gardu Induk & Keperluan' : 'Divisi & Keperluan'}</th>
                                     <th className="py-3.5 px-4 text-center">Waktu Masuk / Keluar</th>
                                     <th className="py-3.5 px-4 text-center">Bukti Tanda Tangan</th>
                                     <th className="py-3.5 px-4 text-center">Status</th>
@@ -949,8 +1041,8 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                         >
                                             <Eye className="w-3.5 h-3.5 text-brand-500" />
                                             <span>
-                                                {visit.members && visit.members.length > 1 
-                                                    ? `Lihat ${visit.members.length} TTD` 
+                                                {visit.members && visit.members.length > 1
+                                                    ? `Lihat ${visit.members.length} TTD`
                                                     : 'Lihat TTD'}
                                             </span>
                                         </button>
@@ -992,13 +1084,12 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                         key={idx}
                                         href={link.url || '#'}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
-                                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-                                            link.active
+                                        className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${link.active
                                                 ? 'bg-brand-600 text-white font-bold'
                                                 : link.url
-                                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200'
-                                                : 'text-zinc-400 pointer-events-none'
-                                        }`}
+                                                    ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200'
+                                                    : 'text-zinc-400 pointer-events-none'
+                                            }`}
                                     />
                                 ))}
                             </div>

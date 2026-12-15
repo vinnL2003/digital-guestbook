@@ -34,10 +34,12 @@ export default function Authenticated({
         : route('guest.welcome');
     const homeBrandHref = isSuperAdmin ? route('admin.locations.index') : route('dashboard');
     const brandLocationLabel = isSuperAdmin
-        ? 'Admin Master • Pengawasan UPT & GI'
+        ? 'Admin Master • Pengawasan UPT & ULTG'
         : !isHeadOffice && activeLocation
-            ? `${activeLocation.name} • ${activeLocation.ultg || 'Buku Tamu Digital'}`
-            : `${activeLocation?.name || 'UPT Manado'} • Buku Tamu Digital`;
+            ? (activeLocation.ultg && activeLocation.ultg !== activeLocation.name
+                ? `${activeLocation.name} • ${activeLocation.ultg}`
+                : activeLocation.name)
+            : `${activeLocation?.name || 'UPT Manado'} • SINTESA`;
     const pageKey = url.split('?')[0];
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
@@ -66,10 +68,15 @@ export default function Authenticated({
                                         />
                                     </div>
                                     <div className="hidden md:block">
-                                        <span className="font-extrabold text-sm tracking-tight text-zinc-900 dark:text-white block leading-tight">
-                                            {!isSuperAdmin && !isHeadOffice ? 'PT PLN (Persero) UPT Manado' : 'PT PLN (Persero)'}
-                                        </span>
-                                        <span className="text-[10px] text-[#125D72] dark:text-[#14A2BA] font-bold block">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="font-extrabold text-sm tracking-tight text-zinc-900 dark:text-white leading-tight">
+                                                {!isSuperAdmin && !isHeadOffice ? 'PT PLN (Persero) UPT Manado' : 'PT PLN (Persero)'}
+                                            </span>
+                                            <span className="px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] text-[9px] font-black tracking-wider uppercase leading-none">
+                                                SINTESA
+                                            </span>
+                                        </div>
+                                        <span className="text-[10px] text-[#125D72] dark:text-[#14A2BA] font-bold block mt-0.5">
                                             {brandLocationLabel}
                                         </span>
                                     </div>
@@ -84,7 +91,7 @@ export default function Authenticated({
                                         className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
                                     >
                                         <MapPin className="w-4 h-4 text-amber-500" />
-                                        <span>Master Kantor & Gardu Induk</span>
+                                        <span>Master Kantor & ULTG</span>
                                     </NavLink>
                                 ) : (
                                     <>
@@ -103,7 +110,7 @@ export default function Authenticated({
                                             className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg"
                                         >
                                             <Layers className="w-4 h-4 text-emerald-500" />
-                                            <span>Master Divisi</span>
+                                            <span>{!isHeadOffice ? 'Master TL Gardu Induk' : 'Master Divisi'}</span>
                                         </NavLink>
 
                                         <NavLink
@@ -247,7 +254,7 @@ export default function Authenticated({
                                 href={route('admin.locations.index')}
                                 active={route().current('admin.locations.*')}
                             >
-                                Master Kantor & Gardu Induk
+                                Master Kantor & ULTG
                             </ResponsiveNavLink>
                         ) : (
                             <>
@@ -261,7 +268,7 @@ export default function Authenticated({
                                     href={route('admin.divisions.index')}
                                     active={route().current('admin.divisions.*')}
                                 >
-                                    Master Divisi
+                                    {!isHeadOffice ? 'Master TL Gardu Induk' : 'Master Divisi'}
                                 </ResponsiveNavLink>
                                 <ResponsiveNavLink
                                     href={route('admin.qr-poster')}
@@ -331,7 +338,7 @@ export default function Authenticated({
             )}
 
             <main>
-                <div key={pageKey} className="animate-pln-fade-up">
+                <div key={pageKey} className="animate-in fade-in duration-300">
                     {children}
                 </div>
             </main>

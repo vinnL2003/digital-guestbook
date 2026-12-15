@@ -18,7 +18,7 @@ class OfficeLocationController extends Controller
     {
         $user = auth()->user();
         if (! $user || ! $user->isSuperAdmin()) {
-            abort(403, 'Hanya Admin Master yang dapat mengelola Master Kantor & Gardu Induk.');
+            abort(403, 'Hanya Admin Master yang dapat mengelola Master Kantor & ULTG.');
         }
     }
 
@@ -65,15 +65,15 @@ class OfficeLocationController extends Controller
             'ultg.in' => 'Pilihan ULTG tidak valid.',
             'logo.mimes' => 'Format logo harus PNG, JPG, WEBP, atau SVG.',
             'logo.max' => 'Ukuran file logo maksimal 2 MB.',
-            'admin_name.required' => 'Nama lengkap Admin Kantor Gardu Induk wajib diisi.',
-            'admin_email.required' => 'Email login Admin Kantor Gardu Induk wajib diisi.',
+            'admin_name.required' => 'Nama lengkap Admin ULTG wajib diisi.',
+            'admin_email.required' => 'Email login Admin ULTG wajib diisi.',
             'admin_email.unique' => 'Email Admin tersebut sudah terdaftar dalam sistem.',
-            'admin_password.required' => 'Kata sandi Admin Kantor Gardu Induk wajib diisi.',
+            'admin_password.required' => 'Kata sandi Admin ULTG wajib diisi.',
             'admin_password.min' => 'Kata sandi Admin minimal 6 karakter.',
         ]);
 
-        $rawSlug = ($validated['slug'] ?? null) ?: Str::slug(preg_replace('/^gardu\s+induk\s+/i', '', $validated['name']) ?: $validated['name']);
-        $slug = $rawSlug ?: 'gi-' . strtolower(Str::random(5));
+        $rawSlug = ($validated['slug'] ?? null) ?: Str::slug(preg_replace('/^(ultg|gardu\s+induk)\s+/i', '', $validated['name']) ?: $validated['name']);
+        $slug = $rawSlug ?: 'ultg-' . strtolower(Str::random(5));
 
         if (OfficeLocation::where('slug', $slug)->exists()) {
             $slug .= '-' . strtolower(Str::random(3));
@@ -114,7 +114,7 @@ class OfficeLocationController extends Controller
             return $created;
         });
 
-        return back()->with('success', "Gardu Induk \"{$location->name}\" beserta akun Admin ({$validated['admin_email']}) berhasil ditambahkan.");
+        return back()->with('success', "Unit \"{$location->name}\" beserta akun Admin ({$validated['admin_email']}) berhasil ditambahkan.");
     }
 
     public function update(Request $request, OfficeLocation $location)
@@ -200,7 +200,7 @@ class OfficeLocationController extends Controller
         }
 
         if ($location->visits()->exists()) {
-            return back()->with('error', 'Gardu Induk yang sudah memiliki riwayat kunjungan tidak dapat dihapus. Nonaktifkan saja.');
+            return back()->with('error', 'Unit ULTG yang sudah memiliki riwayat kunjungan tidak dapat dihapus. Nonaktifkan saja.');
         }
 
         OfficeLocation::deleteStoredLogo($location->logo_url);
@@ -208,7 +208,7 @@ class OfficeLocationController extends Controller
         $location->divisions()->delete();
         $location->delete();
 
-        return back()->with('success', "Gardu Induk \"{$location->name}\" berhasil dihapus.");
+        return back()->with('success', "Unit \"{$location->name}\" berhasil dihapus.");
     }
 
     public function storeUser(Request $request, OfficeLocation $location)

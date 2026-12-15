@@ -27,7 +27,7 @@ interface QrPosterProps {
 export default function QrPoster({ auth, setting, location, defaultCheckInUrl, defaultCheckOutUrl, defaultWelcomeUrl }: PageProps<QrPosterProps>) {
     const isSubstation = Boolean(location && !location.is_head_office);
     const posterSubtitle = isSubstation && location
-        ? `${location.name.toUpperCase()} • ${(location.ultg || 'UPT MANADO').toUpperCase()}`
+        ? `UPT MANADO • ${location.name.toUpperCase()}`
         : 'UNIT PELAKSANA TRANSMISI MANADO';
     const fileSuffix = isSubstation && location ? location.slug : 'PLN-UPT-Manado';
     const [targetType, setTargetType] = useState<'check-in' | 'check-out' | 'welcome'>('check-in');
@@ -330,8 +330,13 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                 </p>
                             </div>
 
-                            <div className="inline-block px-3.5 py-1 rounded-full bg-[#E7F6F9] border border-[#14A2BA]/50 text-[#125D72] text-xs font-bold uppercase tracking-widest">
-                                Sistem Buku Tamu Digital
+                            <div className="flex flex-col items-center gap-1">
+                                <span className="inline-block px-4 py-1 rounded-full bg-[#EFE62F] border border-[#125D72]/30 text-[#125D72] text-xs font-black uppercase tracking-[0.14em] shadow-sm">
+                                    SINTESA
+                                </span>
+                                <span className="text-[10px] font-bold text-[#14A2BA] uppercase tracking-wider">
+                                    Sistem Informasi Tamu Elektronik &amp; Security Access
+                                </span>
                             </div>
                         </div>
 

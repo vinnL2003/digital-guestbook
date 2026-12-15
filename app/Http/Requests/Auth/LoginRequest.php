@@ -94,8 +94,8 @@ class LoginRequest extends FormRequest
 
             if ((int) $candidate->office_location_id !== (int) $headOffice->id) {
                 $userLoc = $candidate->officeLocation;
-                $locName = $userLoc?->name ?? 'Gardu Induk';
-                $hint = $userLoc?->slug ? " (/gi-{$userLoc->slug}/login)." : '.';
+                $locName = $userLoc?->name ?? 'Unit ULTG';
+                $hint = $userLoc?->slug ? " (/ultg-{$userLoc->slug}/login)." : '.';
 
                 throw ValidationException::withMessages([
                     'email' => "Akun ini terdaftar pada {$locName}. Silakan masuk melalui halaman login {$locName}{$hint}",

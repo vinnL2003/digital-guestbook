@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'PT PLN (Persero) UPT Manado'),
+    'name' => env('APP_NAME', 'SINTESA — PT PLN (Persero) UPT Manado'),
 
     /*
     |--------------------------------------------------------------------------

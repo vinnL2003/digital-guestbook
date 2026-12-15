@@ -170,7 +170,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                 </div>
             }
         >
-            <Head title={`Info Kantor & Akun - ${location?.name ?? 'Buku Tamu Digital'}`} />
+            <Head title={`Info Kantor & Akun - ${location?.name ?? 'SINTESA'}`} />
 
             <div className="py-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
@@ -355,7 +355,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                     Anda mengelola info resmi untuk <strong>{location?.name ?? 'Kantor'}</strong>{location?.ultg ? ` (${location.ultg})` : ''}.
                                 </p>
                                 <p className="text-[11px] opacity-85">
-                                    Halaman Tamu: <code className="font-mono font-bold">{isHeadOffice ? '/' : `/gi-${location?.slug}`}</code> • Portal Login Kantor: <code className="font-mono font-bold">{isHeadOffice ? '/login' : `/gi-${location?.slug}/login`}</code>
+                                    Halaman Tamu: <code className="font-mono font-bold">{isHeadOffice ? '/' : `/ultg-${location?.slug}`}</code> • Portal Login Kantor: <code className="font-mono font-bold">{isHeadOffice ? '/login' : `/ultg-${location?.slug}/login`}</code>
                                 </p>
                             </div>
 
@@ -667,8 +667,8 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                 <span>Tambah Akun Petugas Baru</span>
                             </h3>
 
-                            <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                                <div>
+                            <form onSubmit={handleCreateUser} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+                                <div className="lg:col-span-3">
                                     <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                                         Nama Lengkap <span className="text-rose-500">*</span>
                                     </label>
@@ -682,7 +682,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                     />
                                 </div>
 
-                                <div>
+                                <div className="lg:col-span-3">
                                     <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                                         Email Login <span className="text-rose-500">*</span>
                                     </label>
@@ -696,7 +696,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                     />
                                 </div>
 
-                                <div>
+                                <div className="lg:col-span-2">
                                     <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                                         Kata Sandi <span className="text-rose-500">*</span>
                                     </label>
@@ -710,7 +710,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                     />
                                 </div>
 
-                                <div>
+                                <div className="lg:col-span-4">
                                     <label className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                                         Peran (Role) <span className="text-rose-500">*</span>
                                     </label>
@@ -718,7 +718,7 @@ export default function Settings({ auth, setting, location, users }: PageProps<S
                                         <select
                                             value={userForm.data.role}
                                             onChange={(e) => userForm.setData('role', e.target.value as any)}
-                                            className="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
+                                            className="w-full min-w-[180px] pl-3 pr-9 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
                                         >
                                             <option value="operator">Operator (Resepsionis)</option>
                                             <option value="admin">Administrator</option>

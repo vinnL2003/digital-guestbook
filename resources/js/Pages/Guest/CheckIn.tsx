@@ -53,7 +53,9 @@ interface MemberItem {
 export default function CheckIn({ setting, divisions, location }: CheckInProps) {
     const isSubstation = Boolean(location && !location.is_head_office);
     const locationTitle = isSubstation && location ? location.name : 'PT PLN (Persero) UPT Manado';
-    const headerSubtitle = isSubstation && location ? `${location.name} • ${location.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const headerSubtitle = isSubstation && location
+        ? (location.ultg && location.ultg !== location.name ? `${location.name} • ${location.ultg}` : location.name)
+        : 'Unit Pelaksana Transmisi Manado';
     const welcomeHref = isSubstation && location ? route('guest.gi.welcome', location.slug) : route('guest.welcome');
     const storeActionRoute = isSubstation && location ? route('guest.gi.check-in.store', location.slug) : route('guest.check-in.store');
     const { data, setData, post, processing, errors } = useForm<{
@@ -217,9 +219,13 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
         e.preventDefault();
         setClientError(null);
 
-        // Validate division selection
+        // Validate division / TL Gardu Induk selection
         if (!data.division_id) {
-            setClientError('Mohon pilih divisi atau pejabat yang dituju terlebih dahulu!');
+            setClientError(
+                isSubstation
+                    ? 'Mohon pilih TL Gardu Induk yang dituju terlebih dahulu!'
+                    : 'Mohon pilih divisi atau pejabat yang dituju terlebih dahulu!'
+            );
             const el = document.getElementById('division-select');
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
@@ -290,7 +296,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
 
     return (
         <>
-            <Head title={`Formulir Registrasi Tamu - ${locationTitle}`} />
+            <Head title={`SINTESA: Registrasi Tamu - ${locationTitle}`} />
 
             <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white pb-20 transition-colors duration-300">
                 {/* PLN Palette Top Gradient Ribbon */}
@@ -345,10 +351,18 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
 
                         {/* Title Card */}
                         <PageReveal delay={80} className="mb-6 text-center sm:text-left">
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE62F] text-[#125D72] dark:bg-[#14A2BA]/15 dark:text-[#E7F6F9] border border-[#EFE62F] dark:border-[#14A2BA]/40 text-xs font-extrabold mb-2 shadow-sm">
-                                <Zap className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F]" />
-                                <span>{locationTitle} • Registrasi Kunjungan</span>
+                            <div className="inline-flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2.5">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#125D72] text-[#EFE62F] dark:bg-[#EFE62F] dark:text-[#125D72] text-xs font-black tracking-wider uppercase shadow-sm">
+                                    <Zap className="w-3.5 h-3.5" />
+                                    <span>SINTESA</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE62F] text-[#125D72] dark:bg-[#14A2BA]/15 dark:text-[#E7F6F9] border border-[#EFE62F] dark:border-[#14A2BA]/40 text-xs font-extrabold shadow-sm">
+                                    <span>{locationTitle} • Registrasi Kunjungan</span>
+                                </span>
                             </div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#14A2BA] dark:text-[#EFE62F]/85 mb-1">
+                                Sistem Informasi Tamu Elektronik &amp; Security Access
+                            </p>
                             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#125D72] dark:text-white tracking-tight">
                                 Formulir Registrasi Tamu
                             </h1>
@@ -462,7 +476,7 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
                                     {/* Divisi / Pihak Tujuan */}
                                     <div className="sm:col-span-2 min-w-0">
                                         <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-200 mb-1.5">
-                                            Divisi / Pejabat yang Dituju <span className="text-rose-500">*</span>
+                                            {isSubstation ? 'TL Gardu Induk yang Dituju' : 'Divisi / Pejabat yang Dituju'} <span className="text-rose-500">*</span>
                                         </label>
                                         <div className="relative min-w-0">
                                             <select
@@ -477,11 +491,13 @@ export default function CheckIn({ setting, divisions, location }: CheckInProps) 
                                                     }`}
                                             >
                                                 <option value="" disabled className="bg-white text-zinc-500 dark:bg-[#061E27] dark:text-zinc-400">
-                                                    Pilih Divisi Tujuan
+                                                    {isSubstation ? 'Pilih TL Gardu Induk yang Dituju' : 'Pilih Divisi Tujuan'}
                                                 </option>
                                                 {divisions.map((div) => (
                                                     <option key={div.id} value={div.id} className="bg-white text-zinc-900 dark:bg-[#061E27] dark:text-white">
-                                                        {div.division_name} {div.room_location ? `(${div.room_location})` : ''}
+                                                        {isSubstation && div.pic_name && !div.division_name.toLowerCase().includes('lainnya')
+                                                            ? `${div.division_name} — TL: ${div.pic_name}`
+                                                            : `${div.division_name}${div.room_location ? ` (${div.room_location})` : ''}`}
                                                     </option>
                                                 ))}
                                             </select>

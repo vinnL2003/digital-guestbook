@@ -8,11 +8,11 @@ import { ThemeProvider } from './lib/theme';
 
 const rawAppName = import.meta.env.VITE_APP_NAME;
 const appName = !rawAppName || rawAppName.trim().toLowerCase() === 'laravel'
-    ? 'PT PLN (Persero) UPT Manado'
+    ? 'SINTESA — PT PLN (Persero) UPT Manado'
     : rawAppName;
 
 createInertiaApp({
-    title: (title) => title ? (title.includes('PLN') || title.includes('Buku Tamu') ? title : `${title} - ${appName}`) : appName,
+    title: (title) => title ? (title.includes('PLN') || title.includes('SINTESA') || title.includes('Buku Tamu') ? title : `${title} - ${appName}`) : appName,
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.tsx`,

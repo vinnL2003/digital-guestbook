@@ -99,7 +99,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
     const generateSlugFromName = (name: string) => {
         return name
             .toLowerCase()
-            .replace(/^gardu\s+induk\s+/i, '')
+            .replace(/^(ultg|gardu\s+induk)\s+/i, '')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '');
     };
@@ -110,7 +110,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
             ...prev,
             name: val,
             slug: slugTouched ? prev.slug : autoSlug,
-            welcome_title: val ? `Buku Tamu Digital ${val}` : '',
+            welcome_title: val ? `SINTESA — ${val}` : '',
         }));
     };
 
@@ -166,7 +166,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
     };
 
     const handleDeleteLocation = (loc: OfficeLocation) => {
-        if (confirm(`Yakin ingin menghapus ${loc.name}? Semua divisi dan akun pada lokasi ini juga akan dihapus.`)) {
+        if (confirm(`Yakin ingin menghapus ${loc.name}? Semua data TL Gardu Induk/divisi dan akun pada unit ini juga akan dihapus.`)) {
             router.delete(route('admin.locations.destroy', loc.id), {
                 preserveScroll: true,
             });
@@ -174,14 +174,14 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
     };
 
     const handleCopyUrl = (loc: OfficeLocation) => {
-        const url = loc.is_head_office ? `${origin}/` : `${origin}/gi-${loc.slug}`;
+        const url = loc.is_head_office ? `${origin}/` : `${origin}/ultg-${loc.slug}`;
         navigator.clipboard.writeText(url);
         setCopiedSlug(loc.slug);
         setTimeout(() => setCopiedSlug(null), 2000);
     };
 
     const handleCopyLoginUrl = (loc: OfficeLocation) => {
-        const url = loc.is_head_office ? `${origin}/login` : `${origin}/gi-${loc.slug}/login`;
+        const url = loc.is_head_office ? `${origin}/login` : `${origin}/ultg-${loc.slug}/login`;
         navigator.clipboard.writeText(url);
         setCopiedLoginSlug(loc.slug);
         setTimeout(() => setCopiedLoginSlug(null), 2000);
@@ -222,10 +222,10 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                             </span>
                         </div>
                         <h2 className="text-xl font-bold text-zinc-900 dark:text-white leading-tight">
-                            Master Kantor UPT & Gardu Induk
+                            Master Kantor UPT & Unit ULTG
                         </h2>
                         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                            Kelola info detail kantor, URL registrasi tamu, portal login terpisah, serta akun Admin & Operator untuk seluruh unit.
+                            Kelola info detail Kantor Induk & tiap ULTG, URL registrasi tamu, portal login terpisah, serta akun Admin & Operator per ULTG.
                         </p>
                     </div>
 
@@ -234,12 +234,12 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                         className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-500/20 transition-all hover:scale-[1.02] active:scale-95 self-start sm:self-auto shrink-0"
                     >
                         <Plus className="w-4 h-4" />
-                        <span>Tambah Gardu Induk</span>
+                        <span>Tambah ULTG</span>
                     </button>
                 </div>
             }
         >
-            <Head title="Master Kantor UPT & Gardu Induk - Buku Tamu Digital" />
+            <Head title="Master Kantor UPT & ULTG - SINTESA" />
 
             <div className="py-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
@@ -247,10 +247,10 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                 <div className="p-4 sm:p-5 rounded-2xl bg-[#E7F6F9]/75 dark:bg-[#0B3543]/70 border border-[#14A2BA]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="text-xs text-[#125D72] dark:text-[#E7F6F9] space-y-1">
                         <p className="font-bold text-sm text-[#125D72] dark:text-white">
-                            Isolasi Portal Login, Logo, Kata Sambutan & ULTG Per Kantor
+                            Isolasi Portal Login, Logo, Kata Sambutan & Akun Per ULTG
                         </p>
                         <p className="leading-relaxed opacity-90">
-                            Setiap kantor memiliki logo unit, kata sambutan halaman awal, URL tamu mandiri, dan portal login terpisah (<code className="font-mono font-bold">/login</code> atau <code className="font-mono font-bold">/gi-slug/login</code>). Gardu Induk dikelompokkan berdasarkan ULTG pengawasannya.
+                            Setiap ULTG memiliki logo unit, kata sambutan halaman awal, URL tamu mandiri, daftar TL Gardu Induk tujuan, serta portal login terpisah (<code className="font-mono font-bold">/login</code> atau <code className="font-mono font-bold">/ultg-slug/login</code>).
                         </p>
                     </div>
                 </div>
@@ -283,9 +283,9 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                 {/* Location Cards Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     {filteredLocations.map((loc) => {
-                        const publicPath = loc.is_head_office ? '/' : `/gi-${loc.slug}`;
-                        const checkInPath = loc.is_head_office ? '/check-in' : `/gi-${loc.slug}/check-in`;
-                        const loginPath = loc.is_head_office ? '/login' : `/gi-${loc.slug}/login`;
+                        const publicPath = loc.is_head_office ? '/' : `/ultg-${loc.slug}`;
+                        const checkInPath = loc.is_head_office ? '/check-in' : `/ultg-${loc.slug}/check-in`;
+                        const loginPath = loc.is_head_office ? '/login' : `/ultg-${loc.slug}/login`;
                         const publicUrl = `${origin}${publicPath}`;
                         const loginUrl = `${origin}${loginPath}`;
                         const isCopied = copiedSlug === loc.slug;
@@ -319,7 +319,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                                         ? 'bg-[#E7F6F9] text-[#125D72] dark:bg-[#125D72]/50 dark:text-[#E7F6F9] border border-[#14A2BA]/40'
                                                         : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
                                                 }`}>
-                                                    {loc.is_head_office ? 'Kantor Induk' : 'Gardu Induk'}
+                                                    {loc.is_head_office ? 'Kantor Induk' : 'ULTG'}
                                                 </span>
                                                 {loc.ultg && (
                                                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14A2BA]/15 text-[#125D72] dark:text-[#E7F6F9] border border-[#14A2BA]/35">
@@ -494,7 +494,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                         <div className="flex items-center justify-between">
                             <h3 className="text-lg font-bold text-zinc-900 dark:text-white flex items-center gap-2">
                                 <Building2 className="w-5 h-5 text-brand-500" />
-                                <span>Tambah Gardu Induk Baru</span>
+                                <span>Tambah Unit ULTG Baru</span>
                             </h3>
                             <button
                                 type="button"
@@ -509,14 +509,14 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                                        Nama Gardu Induk <span className="text-rose-500">*</span>
+                                        Nama Unit ULTG <span className="text-rose-500">*</span>
                                     </label>
                                     <input
                                         type="text"
                                         required
                                         value={addForm.data.name}
                                         onChange={(e) => handleNameChangeAdd(e.target.value)}
-                                        placeholder="Contoh: Gardu Induk Bitung"
+                                        placeholder="Contoh: ULTG Lopana"
                                         className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white"
                                     />
                                     {addForm.errors.name && <p className="text-rose-500 text-xs mt-1">{addForm.errors.name}</p>}
@@ -524,7 +524,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
 
                                 <div>
                                     <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                                        Slug URL (`/gi-slug`) <span className="text-rose-500">*</span>
+                                        Slug URL (`/ultg-slug`) <span className="text-rose-500">*</span>
                                     </label>
                                     <input
                                         type="text"
@@ -534,7 +534,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                             setSlugTouched(true);
                                             addForm.setData('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ''));
                                         }}
-                                        placeholder="bitung"
+                                        placeholder="lopana"
                                         className="w-full px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 font-mono text-xs sm:text-sm text-zinc-900 dark:text-white"
                                     />
                                     {addForm.errors.slug && <p className="text-rose-500 text-xs mt-1">{addForm.errors.slug}</p>}
@@ -544,7 +544,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                                        ULTG Pengawasan
+                                        Kelompok ULTG
                                     </label>
                                     <select
                                         value={addForm.data.ultg}
@@ -650,14 +650,14 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                     className="mt-0.5 rounded text-brand-600 focus:ring-brand-500"
                                 />
                                 <span className="text-xs text-zinc-700 dark:text-zinc-300">
-                                    Buat 5 divisi/ruangan standar GI otomatis (Ruang Kontrol, Supervisor, Switchyard, Pos Security, & Lainnya)
+                                    Buat daftar TL Gardu Induk default otomatis untuk unit ULTG ini
                                 </span>
                             </label>
 
                             <div className="p-3.5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 space-y-3">
                                 <div className="flex items-center justify-between gap-2">
                                     <span className="text-xs font-bold text-sky-900 dark:text-sky-200">
-                                        Akun Admin Kantor Gardu Induk <span className="text-rose-500">* (Wajib Diisi)</span>
+                                        Akun Admin ULTG <span className="text-rose-500">* (Wajib Diisi)</span>
                                     </span>
                                     <Shield className="w-4 h-4 text-sky-500 shrink-0" />
                                 </div>
@@ -669,7 +669,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                             required
                                             value={addForm.data.admin_name}
                                             onChange={(e) => addForm.setData('admin_name', e.target.value)}
-                                            placeholder="Nama Lengkap Admin GI *"
+                                            placeholder="Nama Lengkap Admin ULTG *"
                                             className="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
                                         />
                                         {addForm.errors.admin_name && <p className="text-rose-500 text-xs mt-1">{addForm.errors.admin_name}</p>}
@@ -681,7 +681,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                             required
                                             value={addForm.data.admin_email}
                                             onChange={(e) => addForm.setData('admin_email', e.target.value)}
-                                            placeholder="Email Login Admin GI * (contoh: admin.bitung@bukutamu.com)"
+                                            placeholder="Email Login Admin ULTG * (contoh: admin.lopana@bukutamu.com)"
                                             className="w-full px-3 py-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-white dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
                                         />
                                         {addForm.errors.admin_email && <p className="text-rose-500 text-xs mt-1">{addForm.errors.admin_email}</p>}
@@ -715,7 +715,7 @@ export default function Locations({ auth, locations, ultgOptions = DEFAULT_ULTG_
                                     disabled={addForm.processing}
                                     className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/20 disabled:opacity-50"
                                 >
-                                    {addForm.processing ? 'Menyimpan...' : 'Simpan Gardu Induk'}
+                                    {addForm.processing ? 'Menyimpan...' : 'Simpan Unit ULTG'}
                                 </button>
                             </div>
                         </form>

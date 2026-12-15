@@ -189,29 +189,33 @@ export async function renderQrPosterCanvas({
     ctx.font = `800 26px ${FONT_FAMILY}`;
     ctx.fillText(subtitleText || 'UNIT PELAKSANA TRANSMISI MANADO', centerX, 314);
 
-    // Pill Badge
-    const pillLabel = 'SISTEM BUKU TAMU DIGITAL';
-    ctx.font = `700 22px ${FONT_FAMILY}`;
+    // SINTESA Brand Pill + Full Acronym Subtitle
+    const pillLabel = 'SINTESA';
+    ctx.font = `900 24px ${FONT_FAMILY}`;
     const pillTextW = ctx.measureText(pillLabel).width;
-    const pillW = pillTextW + 64;
-    const pillH = 50;
+    const pillW = pillTextW + 72;
+    const pillH = 44;
     const pillX = centerX - pillW / 2;
-    const pillY = 342;
+    const pillY = 336;
 
     ctx.save();
-    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 25);
-    ctx.fillStyle = '#E7F6F9';
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 22);
+    ctx.fillStyle = '#EFE62F';
     ctx.fill();
-    ctx.strokeStyle = '#14A2BA';
+    ctx.strokeStyle = '#125D72';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
 
     ctx.fillStyle = '#125D72';
-    ctx.font = `700 22px ${FONT_FAMILY}`;
+    ctx.font = `900 24px ${FONT_FAMILY}`;
     ctx.textBaseline = 'middle';
     ctx.fillText(pillLabel, centerX, pillY + pillH / 2 + 1);
     ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = '#14A2BA';
+    ctx.font = `700 18px ${FONT_FAMILY}`;
+    ctx.fillText('SISTEM INFORMASI TAMU ELEKTRONIK & SECURITY ACCESS', centerX, 408);
 
     // Top Dashed Divider
     drawDashedLine(ctx, 96, W - 96, 434);

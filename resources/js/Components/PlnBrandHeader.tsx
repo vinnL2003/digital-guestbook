@@ -70,19 +70,27 @@ export default function PlnBrandHeader({
             {/* Optional Typography */}
             {showTitle && (
                 <div className={`min-w-0 ${direction === 'col' ? 'mt-1' : ''}`}>
-                    <h2
-                        className={`font-black tracking-tight leading-tight truncate ${
-                            textSizes[size].title
-                        } ${
-                            isAuto
-                                ? 'text-[#125D72] dark:text-white'
-                                : isLight
-                                    ? 'text-zinc-900'
-                                    : 'text-white'
-                        }`}
-                    >
-                        {resolvedTitle}
-                    </h2>
+                    <div className={`flex items-center gap-1.5 min-w-0 ${direction === 'col' ? 'justify-center' : ''}`}>
+                        <h2
+                            className={`font-black tracking-tight leading-tight truncate ${
+                                textSizes[size].title
+                            } ${
+                                isAuto
+                                    ? 'text-[#125D72] dark:text-white'
+                                    : isLight
+                                        ? 'text-zinc-900'
+                                        : 'text-white'
+                            }`}
+                        >
+                            {resolvedTitle}
+                        </h2>
+                        <span
+                            title="SINTESA — Sistem Informasi Tamu Elektronik & Security Access"
+                            className="px-1.5 py-0.5 rounded bg-[#EFE62F] text-[#125D72] border border-[#125D72]/20 text-[9px] sm:text-[10px] font-black tracking-wider uppercase leading-none shrink-0 shadow-xs"
+                        >
+                            SINTESA
+                        </span>
+                    </div>
                     <p
                         className={`font-semibold tracking-wide truncate ${
                             textSizes[size].sub

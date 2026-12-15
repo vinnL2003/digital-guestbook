@@ -49,7 +49,9 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
     const resolvedLocation = location ?? visit.office_location;
     const isSubstation = Boolean(resolvedLocation && !resolvedLocation.is_head_office);
     const locationTitle = isSubstation && resolvedLocation ? resolvedLocation.name : 'PT PLN (Persero) UPT Manado';
-    const headerSubtitle = isSubstation && resolvedLocation ? `${resolvedLocation.name} • ${resolvedLocation.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const headerSubtitle = isSubstation && resolvedLocation
+        ? (resolvedLocation.ultg && resolvedLocation.ultg !== resolvedLocation.name ? `${resolvedLocation.name} • ${resolvedLocation.ultg}` : resolvedLocation.name)
+        : 'Unit Pelaksana Transmisi Manado';
     const welcomeHref = isSubstation && resolvedLocation ? route('guest.gi.welcome', resolvedLocation.slug) : route('guest.welcome');
     const checkOutHref = isSubstation && resolvedLocation
         ? route('guest.gi.check-out', { slug: resolvedLocation.slug, ticket: visit.ticket_code })
@@ -243,7 +245,7 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
 
     return (
         <>
-            <Head title={`E-Badge Tamu: ${visit.ticket_code} - ${locationTitle}`} />
+            <Head title={`E-Badge SINTESA: ${visit.ticket_code} - ${locationTitle}`} />
 
             <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white pb-20 transition-colors duration-300">
                 {/* PLN Palette Top Gradient Ribbon */}
@@ -526,7 +528,11 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                                                 title="Ketuk untuk lihat informasi lengkap"
                                             >
                                                 <p className="text-[11px] font-semibold text-[#14A2BA] uppercase tracking-wider flex items-center justify-between gap-1">
-                                                    <span>{visit.destination_person ? 'Menemui / Divisi' : 'Divisi Dituju'}</span>
+                                                    <span>
+                                                        {visit.destination_person
+                                                            ? (isSubstation ? 'Menemui / TL GI' : 'Menemui / Divisi')
+                                                            : (isSubstation ? 'TL Gardu Induk' : 'Divisi Dituju')}
+                                                    </span>
                                                     <Eye className="w-3 h-3 shrink-0" />
                                                 </p>
                                                 <p className="text-xs font-bold text-[#125D72] dark:text-white mt-1 truncate" title={visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}>
@@ -770,17 +776,20 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
                             <div className="grid grid-cols-1 gap-2.5 text-xs">
                                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
                                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block">
-                                        {visit.destination_person ? 'Pejabat / Orang yang Ditemui' : 'Divisi / Lokasi Tujuan'}
+                                        {visit.destination_person
+                                            ? 'Pejabat / Orang yang Ditemui'
+                                            : (isSubstation ? 'TL Gardu Induk yang Dituju' : 'Divisi / Lokasi Tujuan')}
                                     </span>
                                     <p className="font-bold text-[#125D72] dark:text-white mt-0.5 break-words">
                                         {visit.destination_person
                                             ? `Menemui: ${visit.destination_person}`
                                             : (visit.division?.division_name || '-')}
                                     </p>
-                                    {visit.division && (
+                                    {visit.division && (visit.destination_person || visit.division.room_location) && (
                                         <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 break-words">
-                                            {visit.division.division_name}
-                                            {visit.division.room_location ? ` — ${visit.division.room_location}` : ''}
+                                            {visit.destination_person
+                                                ? `${visit.division.division_name}${visit.division.room_location ? ` — ${visit.division.room_location}` : ''}`
+                                                : visit.division.room_location}
                                         </p>
                                     )}
                                 </div>

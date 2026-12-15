@@ -24,8 +24,8 @@ Route::post('/check-out', [GuestController::class, 'processCheckOut'])->name('gu
 Route::get('/ticket/{ticket_code}', [GuestController::class, 'showTicket'])->name('guest.ticket');
 Route::post('/find-badge', [GuestController::class, 'findBadge'])->name('guest.find-badge');
 
-// Antarmuka Publik Khusus Gardu Induk (GI) + Portal Login Terisolasi GI
-Route::prefix('/gi-{slug}')->where(['slug' => '[a-z0-9-_]+'])->group(function () {
+// Antarmuka Publik Khusus Unit ULTG + Portal Login Terisolasi ULTG
+Route::prefix('/ultg-{slug}')->where(['slug' => '[a-z0-9-_]+'])->group(function () {
     Route::get('/', [GuestController::class, 'welcomeSubstation'])->name('guest.gi.welcome');
     Route::get('/check-in', [GuestController::class, 'checkInSubstationForm'])->name('guest.gi.check-in');
     Route::post('/check-in', [GuestController::class, 'storeSubstationCheckIn'])->name('guest.gi.check-in.store');

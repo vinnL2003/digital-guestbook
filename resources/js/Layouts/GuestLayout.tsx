@@ -57,7 +57,7 @@ export default function Guest({ children, homeHref = '/', subtitle = 'Unit Pelak
 
                 <PageReveal delay={300}>
                     <p className="mt-6 text-center text-xs text-zinc-500 dark:text-[#E7F6F9]/60">
-                        © {new Date().getFullYear()} PT PLN (Persero) UPT Manado • Portal Internal
+                        © {new Date().getFullYear()} SINTESA — PT PLN (Persero) UPT Manado • Portal Internal
                     </p>
                 </PageReveal>
             </div>

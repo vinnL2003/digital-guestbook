@@ -89,38 +89,41 @@ class OfficeLocation extends Model
             return;
         }
 
-        $defaults = [
-            [
-                'division_name' => 'Ruang Kontrol / Operator GI',
-                'pic_name' => 'Operator Piket ' . $location->name,
-                'room_location' => 'Gedung Kontrol Utama',
-                'is_active' => true,
-            ],
-            [
-                'division_name' => 'Ruang Supervisor / Koordinator GI',
-                'pic_name' => 'Supervisor ' . $location->name,
-                'room_location' => 'Kantor Administrasi GI',
-                'is_active' => true,
-            ],
-            [
-                'division_name' => 'Area Switchyard 150kV / 70kV',
-                'pic_name' => 'Penanggung Jawab K3 & Pemeliharaan',
-                'room_location' => 'Area Tegangan Tinggi (Switchyard)',
-                'is_active' => true,
-            ],
-            [
-                'division_name' => 'Pos Keamanan / Security GI',
-                'pic_name' => 'Komandan Regu Keamanan GI',
-                'room_location' => 'Pos Gerbang Utama',
-                'is_active' => true,
-            ],
-            [
-                'division_name' => 'Lainnya: (Menemui Seseorang / Isi Sendiri)',
-                'pic_name' => 'Isi Manual di Formulir',
-                'room_location' => 'Area ' . $location->name,
-                'is_active' => true,
-            ],
-        ];
+        $defaults = $location->is_head_office
+            ? [
+                [
+                    'division_name' => 'Ruang Manajer UPT Manado',
+                    'pic_name' => 'Manajer UPT Manado',
+                    'room_location' => 'Lantai 2 Kantor Induk',
+                    'is_active' => true,
+                ],
+                [
+                    'division_name' => 'Lainnya: (Menemui Seseorang / Isi Sendiri)',
+                    'pic_name' => 'Isi Manual di Formulir',
+                    'room_location' => 'Area ' . $location->name,
+                    'is_active' => true,
+                ],
+            ]
+            : [
+                [
+                    'division_name' => 'TL Gardu Induk (Operasi & Pemeliharaan)',
+                    'pic_name' => 'Team Leader Gardu Induk ' . $location->name,
+                    'room_location' => 'Wilayah Kerja ' . $location->name,
+                    'is_active' => true,
+                ],
+                [
+                    'division_name' => 'TL K3L & Keamanan',
+                    'pic_name' => 'Penanggung Jawab K3L ' . $location->name,
+                    'room_location' => 'Wilayah Kerja ' . $location->name,
+                    'is_active' => true,
+                ],
+                [
+                    'division_name' => 'Lainnya: (Menemui Seseorang / Isi Sendiri)',
+                    'pic_name' => 'Isi Manual di Formulir',
+                    'room_location' => 'Area ' . $location->name,
+                    'is_active' => true,
+                ],
+            ];
 
         foreach ($defaults as $division) {
             $location->divisions()->create($division);
@@ -129,22 +132,22 @@ class OfficeLocation extends Model
 
     public function welcomePath(): string
     {
-        return $this->is_head_office ? '/' : "/gi-{$this->slug}";
+        return $this->is_head_office ? '/' : "/ultg-{$this->slug}";
     }
 
     public function checkInPath(): string
     {
-        return $this->is_head_office ? '/check-in' : "/gi-{$this->slug}/check-in";
+        return $this->is_head_office ? '/check-in' : "/ultg-{$this->slug}/check-in";
     }
 
     public function checkOutPath(): string
     {
-        return $this->is_head_office ? '/check-out' : "/gi-{$this->slug}/check-out";
+        return $this->is_head_office ? '/check-out' : "/ultg-{$this->slug}/check-out";
     }
 
     public function loginPath(): string
     {
-        return $this->is_head_office ? '/login' : "/gi-{$this->slug}/login";
+        return $this->is_head_office ? '/login' : "/ultg-{$this->slug}/login";
     }
 
     public function resolvedLogoUrl(): string

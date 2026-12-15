@@ -13,7 +13,7 @@
         @php
             $configuredAppName = config('app.name');
             $pageTitle = (!$configuredAppName || strtolower(trim($configuredAppName)) === 'laravel')
-                ? 'Buku Tamu Digital - PT PLN (Persero) UPT Manado'
+                ? 'SINTESA — PT PLN (Persero) UPT Manado'
                 : $configuredAppName;
         @endphp
         <title inertia>{{ $pageTitle }}</title>

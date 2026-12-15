@@ -35,7 +35,9 @@ interface CheckOutProps {
 export default function CheckOut({ setting, location, visit, queryTicket = '', searchError = null }: CheckOutProps) {
     const isSubstation = Boolean(location && !location.is_head_office);
     const locationTitle = isSubstation && location ? location.name : 'PT PLN (Persero) UPT Manado';
-    const headerSubtitle = isSubstation && location ? `${location.name} • ${location.ultg || 'UPT Manado'}` : 'Unit Pelaksana Transmisi Manado';
+    const headerSubtitle = isSubstation && location
+        ? (location.ultg && location.ultg !== location.name ? `${location.name} • ${location.ultg}` : location.name)
+        : 'Unit Pelaksana Transmisi Manado';
     const welcomeHref = isSubstation && location ? route('guest.gi.welcome', location.slug) : route('guest.welcome');
     const checkOutHref = isSubstation && location ? route('guest.gi.check-out', location.slug) : route('guest.check-out');
     const checkOutProcessHref = isSubstation && location ? route('guest.gi.check-out.process', location.slug) : route('guest.check-out.process');
@@ -107,7 +109,7 @@ export default function CheckOut({ setting, location, visit, queryTicket = '', s
 
     return (
         <>
-            <Head title={`Check-Out Kunjungan Mandiri - ${locationTitle}`} />
+            <Head title={`SINTESA: Check-Out Mandiri - ${locationTitle}`} />
 
             <div className="min-h-[100dvh] w-full overflow-x-clip bg-[#E7F6F9] dark:bg-[#082732] text-[#125D72] dark:text-[#E7F6F9] flex flex-col relative selection:bg-[#14A2BA] selection:text-white pb-20 transition-colors duration-300">
                 {/* PLN Palette Top Gradient Ribbon */}
@@ -161,10 +163,18 @@ export default function CheckOut({ setting, location, visit, queryTicket = '', s
 
                         {/* Title Card */}
                         <PageReveal delay={80} className="text-center space-y-2">
-                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE62F] text-[#125D72] dark:bg-[#EFE62F]/15 dark:text-[#EFE62F] border border-[#EFE62F] dark:border-[#EFE62F]/35 text-xs font-extrabold mb-1 shadow-sm">
-                                <LogOut className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F]" />
-                                <span>Pos Keamanan • Check-Out Mandiri Tamu</span>
+                            <div className="inline-flex flex-wrap items-center justify-center gap-2 mb-1">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#125D72] text-[#EFE62F] dark:bg-[#EFE62F] dark:text-[#125D72] text-xs font-black tracking-wider uppercase shadow-sm">
+                                    <span>SINTESA</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE62F] text-[#125D72] dark:bg-[#EFE62F]/15 dark:text-[#EFE62F] border border-[#EFE62F] dark:border-[#EFE62F]/35 text-xs font-extrabold shadow-sm">
+                                    <LogOut className="w-3.5 h-3.5 text-[#125D72] dark:text-[#EFE62F]" />
+                                    <span>Pos Keamanan • Check-Out Mandiri</span>
+                                </span>
                             </div>
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#14A2BA] dark:text-[#EFE62F]/85">
+                                Sistem Informasi Tamu Elektronik &amp; Security Access
+                            </p>
                             <h1 className="text-2xl sm:text-3xl font-black text-[#125D72] dark:text-white tracking-tight">
                                 Check-Out Kunjungan Tamu
                             </h1>
@@ -283,7 +293,9 @@ export default function CheckOut({ setting, location, visit, queryTicket = '', s
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="p-3 rounded-xl bg-[#E7F6F9]/55 dark:bg-[#072530]/70 border border-[#D9D9D9] dark:border-[#125D72]">
                                             <span className="text-[10px] font-bold uppercase tracking-wider text-[#14A2BA] block mb-0.5">
-                                                {visit.destination_person ? 'Menemui / Divisi' : 'Divisi Dituju'}
+                                                {visit.destination_person
+                                                    ? (isSubstation ? 'Menemui / TL GI' : 'Menemui / Divisi')
+                                                    : (isSubstation ? 'TL Gardu Induk' : 'Divisi Dituju')}
                                             </span>
                                             <p className="text-xs font-bold text-[#125D72] dark:text-white truncate" title={visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}>
                                                 {visit.destination_person ? `Menemui: ${visit.destination_person}` : (visit.division?.division_name || '-')}
@@ -405,7 +417,7 @@ export default function CheckOut({ setting, location, visit, queryTicket = '', s
                 {/* Footer */}
                 <footer className="relative z-10 border-t border-[#D9D9D9] dark:border-[#125D72]/60 bg-white/95 dark:bg-[#072530]/90 px-6 py-4 text-center text-xs text-[#125D72]/80 dark:text-[#E7F6F9]/70">
                     <p>
-                        © {new Date().getFullYear()} PT PLN (Persero) UPT Manado — Sistem Buku Tamu Digital • Listrik untuk Kehidupan yang Lebih Baik
+                        © {new Date().getFullYear()} SINTESA — PT PLN (Persero) UPT Manado • Sistem Informasi Tamu Elektronik &amp; Security Access
                     </p>
                 </footer>
             </div>
