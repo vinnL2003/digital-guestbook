@@ -287,9 +287,6 @@ export default function QrPoster({ auth, setting, location, defaultCheckInUrl, d
                                     <span>{copied ? 'Tersalin' : 'Salin'}</span>
                                 </button>
                             </div>
-                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1.5">
-                                *Saat ini menggunakan IP Wi-Fi lokal <span className="font-mono text-brand-600 dark:text-brand-400">192.168.1.25</span> agar HP tamu yang terhubung ke Wi-Fi kantor dapat langsung membukanya.
-                            </p>
                         </div>
                     </div>
                 </div>

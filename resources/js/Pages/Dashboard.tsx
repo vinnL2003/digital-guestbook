@@ -1195,10 +1195,10 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                         href={link.url || '#'}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                         className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${link.active
-                                                ? 'bg-brand-600 text-white font-bold'
-                                                : link.url
-                                                    ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200'
-                                                    : 'text-zinc-400 pointer-events-none'
+                                            ? 'bg-brand-600 text-white font-bold'
+                                            : link.url
+                                                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200'
+                                                : 'text-zinc-400 pointer-events-none'
                                             }`}
                                     />
                                 ))}
