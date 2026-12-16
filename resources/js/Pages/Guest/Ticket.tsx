@@ -99,11 +99,18 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
 
     const membersList = (visit.members && visit.members.length > 0)
         ? visit.members
-        : [{ id: 1, visit_id: visit.id, name: visit.visitor_name, signature_base64: visit.signature_base64, is_leader: true }];
+        : [{ id: 1, visit_id: visit.id, name: visit.visitor_name, signature_base64: visit.signature_base64, selfie_base64: visit.selfie_base64, is_leader: true }];
 
     const handleDownloadPdf = () => {
+        const resolveImageFormat = (dataUrl?: string | null): 'PNG' | 'JPEG' | 'WEBP' => {
+            if (!dataUrl) return 'JPEG';
+            if (dataUrl.startsWith('data:image/png')) return 'PNG';
+            if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
+            return 'JPEG';
+        };
+
         // Adjust PDF page height dynamically if group has many members
-        const extraHeight = Math.max(0, (membersList.length - 1) * 16);
+        const extraHeight = Math.max(14, (membersList.length - 1) * 18 + 14);
         const doc = new jsPDF({
             orientation: 'portrait',
             unit: 'mm',
@@ -119,11 +126,11 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(10.5);
         doc.setFont('helvetica', 'bold');
-        doc.text(isSubstation && resolvedLocation ? resolvedLocation.name.toUpperCase() : 'PT PLN (PERSERO) UPT MANADO', 52.5, 8.5, { align: 'center' });
+        doc.text(isSubstation && resolvedLocation ? resolvedLocation.name.toUpperCase() : 'SINTESA — PT PLN (PERSERO) UPT MANADO', 52.5, 8.5, { align: 'center' });
         doc.setFontSize(7.5);
         doc.setFont('helvetica', 'normal');
         doc.text(
-            isSubstation ? `PT PLN (PERSERO) UPT MANADO • ${zoneTheme.shortLabel.toUpperCase()}` : `E-BADGE RESMI • ${zoneTheme.shortLabel.toUpperCase()}`,
+            isSubstation ? `SINTESA PT PLN (PERSERO) UPT MANADO • ${zoneTheme.shortLabel.toUpperCase()}` : `E-BADGE RESMI SINTESA • ${zoneTheme.shortLabel.toUpperCase()}`,
             52.5,
             13.5,
             { align: 'center' }
@@ -172,36 +179,50 @@ export default function Ticket({ visit, setting, location }: TicketProps) {
             ],
         });
 
-        // Add Individual Signature Images for each group member
+        // Add Individual Selfie & Signature Images for each group member
         // @ts-ignore
         let currentY = (doc.lastAutoTable?.finalY || 95) + 4;
         doc.setFontSize(8);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(30, 41, 59);
-        doc.text(`Bukti Tanda Tangan (${membersList.length} Orang):`, 10, currentY);
-        currentY += 4;
+        doc.text(`Bukti Swafoto & Tanda Tangan (${membersList.length} Orang):`, 10, currentY);
+        currentY += 5;
 
+        const pageHeight = doc.internal.pageSize.getHeight();
         membersList.forEach((m, idx) => {
+            if (currentY + 18 > pageHeight - 10) {
+                doc.addPage();
+                currentY = 12;
+            }
             doc.setFontSize(7);
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(14, 140, 228);
-            doc.text(`${idx + 1}. ${m.name} (${m.is_leader ? 'Ketua' : 'Anggota'}):`, 10, currentY + 3);
+            doc.text(`${idx + 1}. ${m.name} (${m.is_leader ? 'Ketua' : 'Anggota'}):`, 10, currentY + 5, { maxWidth: 40 });
 
-            if (m.signature_base64) {
+            const selfieSrc = m.selfie_base64 || (m.is_leader ? visit.selfie_base64 : null);
+            if (selfieSrc) {
                 try {
-                    doc.addImage(m.signature_base64, 'PNG', 55, currentY - 2, 32, 11);
+                    doc.addImage(selfieSrc, resolveImageFormat(selfieSrc), 52, currentY - 1, 12, 12);
                 } catch (err) {
                     // fallback
                 }
             }
-            currentY += 13;
+
+            if (m.signature_base64) {
+                try {
+                    doc.addImage(m.signature_base64, resolveImageFormat(m.signature_base64), 67, currentY, 28, 11);
+                } catch (err) {
+                    // fallback
+                }
+            }
+            currentY += 16;
         });
 
         // Footer note
         doc.setFontSize(6.5);
         doc.setFont('helvetica', 'italic');
         doc.setTextColor(148, 163, 184);
-        doc.text('*Harap tunjukkan badge ini kepada petugas saat check-out kepulangan.', 52.5, currentY + 4, { align: 'center' });
+        doc.text('*Harap tunjukkan badge ini kepada petugas saat check-out kepulangan.', 52.5, Math.min(currentY + 4, pageHeight - 5), { align: 'center' });
 
         doc.save(`Badge-Tamu-${visit.ticket_code}.pdf`);
     };

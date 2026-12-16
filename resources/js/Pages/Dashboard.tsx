@@ -406,9 +406,16 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
         XLSX.writeFile(wb, `Laporan-Buku-Tamu-${fileUnit}-${allDates ? 'Semua' : (date || 'Rekap')}.xlsx`);
     };
 
-    // Export to PDF with embedded signature image per PRD acceptance criteria
+    // Export to PDF with embedded selfie photo & signature image
     const handleExportPdf = () => {
         const targetColumnLabel = isSubstation ? 'TL GI Tujuan' : 'Divisi Tujuan';
+        const resolveImageFormat = (dataUrl?: string | null): 'PNG' | 'JPEG' | 'WEBP' => {
+            if (!dataUrl) return 'JPEG';
+            if (dataUrl.startsWith('data:image/png')) return 'PNG';
+            if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
+            return 'JPEG';
+        };
+
         const doc = new jsPDF({
             orientation: 'landscape',
             unit: 'mm',
@@ -419,75 +426,178 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
         doc.setFontSize(15);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(18, 93, 114);
-        doc.text(isSubstation && location ? `${location.name.toUpperCase()} — PT PLN (PERSERO) UPT MANADO` : 'PT PLN (PERSERO) UPT MANADO', 14, 15);
+        doc.text(
+            isSubstation && location
+                ? `${location.name.toUpperCase()} — SINTESA PT PLN (PERSERO) UPT MANADO`
+                : 'SINTESA — PT PLN (PERSERO) UPT MANADO',
+            14,
+            15
+        );
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(100, 116, 139);
-        doc.text(`Laporan Rekapitulasi Kunjungan Tamu — ${allDates ? 'Semua Periode' : `Tanggal: ${date}`}`, 14, 21);
+        doc.text(`Laporan Rekapitulasi Kunjungan Tamu (Swafoto & TTD) — ${allDates ? 'Semua Periode' : `Tanggal: ${date}`}`, 14, 21);
 
-        const tableData = visits.data.map((v, i) => [
-            (i + 1).toString(),
-            v.ticket_code,
-            v.visitor_name,
-            v.institution,
-            v.phone_number,
-            v.destination_person ? `${v.division?.division_name || '-'}\n(Menemui: ${v.destination_person})` : (v.division?.division_name || '-'),
-            `${v.visitor_count} Org`,
-            formatTimeWITA(v.check_in_time),
-            v.status === 'checked_in' ? 'Di Lokasi' : 'Selesai',
-            '', // Placeholder cell for signature image
-        ]);
+        const tableData = visits.data.map((v, i) => {
+            const selfieSrc = v.selfie_base64 || v.members?.[0]?.selfie_base64;
+            return [
+                (i + 1).toString(),
+                v.ticket_code,
+                selfieSrc ? '' : '-', // Placeholder cell for selfie photo
+                v.visitor_name,
+                v.institution,
+                v.phone_number,
+                v.destination_person ? `${v.division?.division_name || '-'}\n(Menemui: ${v.destination_person})` : (v.division?.division_name || '-'),
+                `${v.visitor_count} Org`,
+                formatTimeWITA(v.check_in_time),
+                v.status === 'checked_in' ? 'Di Lokasi' : 'Selesai',
+                v.signature_base64 ? '' : '-', // Placeholder cell for signature image
+            ];
+        });
 
         autoTable(doc, {
             startY: 26,
-            head: [['No', 'Kode', 'Nama Tamu', 'Instansi', 'No. HP', targetColumnLabel, 'Jml', 'Jam Masuk (WITA)', 'Status', 'Bukti Tanda Tangan']],
+            head: [['No', 'Kode', 'Swafoto', 'Nama Tamu', 'Instansi', 'No. HP', targetColumnLabel, 'Jml', 'Jam Masuk (WITA)', 'Status', 'Bukti Tanda Tangan']],
             body: tableData,
             theme: 'grid',
             headStyles: {
                 fillColor: [18, 93, 114],
                 textColor: [255, 255, 255],
                 fontStyle: 'bold',
-                fontSize: 9,
+                fontSize: 8.5,
             },
             styles: {
                 fontSize: 8,
                 cellPadding: 2,
-                minCellHeight: 14,
+                minCellHeight: 17,
                 valign: 'middle',
             },
             columnStyles: {
-                0: { cellWidth: 10, halign: 'center' },
-                1: { cellWidth: 24, fontStyle: 'bold' },
-                2: { cellWidth: 35 },
-                3: { cellWidth: 35 },
-                4: { cellWidth: 25 },
-                5: { cellWidth: 40 },
-                6: { cellWidth: 14, halign: 'center' },
-                7: { cellWidth: 20, halign: 'center' },
-                8: { cellWidth: 22, halign: 'center' },
-                9: { cellWidth: 35, halign: 'center' }, // Column for signature
+                0: { cellWidth: 9, halign: 'center' },
+                1: { cellWidth: 22, fontStyle: 'bold' },
+                2: { cellWidth: 19, halign: 'center' }, // Swafoto
+                3: { cellWidth: 31 },
+                4: { cellWidth: 30 },
+                5: { cellWidth: 24 },
+                6: { cellWidth: 38 },
+                7: { cellWidth: 12, halign: 'center' },
+                8: { cellWidth: 20, halign: 'center' },
+                9: { cellWidth: 20, halign: 'center' },
+                10: { cellWidth: 32, halign: 'center' }, // Tanda Tangan
             },
             didDrawCell: (data) => {
-                // If it is the signature column in body row
-                if (data.section === 'body' && data.column.index === 9) {
-                    const visit = visits.data[data.row.index];
-                    if (visit && visit.signature_base64) {
+                if (data.section !== 'body') return;
+                const visit = visits.data[data.row.index];
+                if (!visit) return;
+
+                if (data.column.index === 2) {
+                    const selfieSrc = visit.selfie_base64 || visit.members?.[0]?.selfie_base64;
+                    if (selfieSrc) {
                         try {
-                            doc.addImage(
-                                visit.signature_base64,
-                                'PNG',
-                                data.cell.x + 4,
-                                data.cell.y + 1,
-                                26,
-                                12
-                            );
+                            const size = 14;
+                            const imgX = data.cell.x + (data.cell.width - size) / 2;
+                            const imgY = data.cell.y + (data.cell.height - size) / 2;
+                            doc.addImage(selfieSrc, resolveImageFormat(selfieSrc), imgX, imgY, size, size);
                         } catch (err) {
                             // ignore image draw errors
                         }
                     }
+                } else if (data.column.index === 10 && visit.signature_base64) {
+                    try {
+                        const sigW = 26;
+                        const sigH = 12;
+                        const imgX = data.cell.x + (data.cell.width - sigW) / 2;
+                        const imgY = data.cell.y + (data.cell.height - sigH) / 2;
+                        doc.addImage(visit.signature_base64, resolveImageFormat(visit.signature_base64), imgX, imgY, sigW, sigH);
+                    } catch (err) {
+                        // ignore image draw errors
+                    }
                 }
             },
         });
+
+        // Lampiran foto & TTD seluruh anggota rombongan (jika ada kunjungan > 1 orang)
+        const groupMembers = visits.data.flatMap((v) =>
+            (v.members && v.members.length > 1)
+                ? v.members.map((m) => ({ ticket_code: v.ticket_code, member: m }))
+                : []
+        );
+
+        if (groupMembers.length > 0) {
+            // @ts-ignore
+            const mainFinalY = (doc.lastAutoTable?.finalY || 100) + 10;
+            const pageHeight = doc.internal.pageSize.getHeight();
+            let sectionY = mainFinalY;
+            if (sectionY > pageHeight - 40) {
+                doc.addPage();
+                sectionY = 16;
+            }
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(18, 93, 114);
+            doc.text('Lampiran Swafoto & Tanda Tangan Anggota Rombongan', 14, sectionY);
+
+            autoTable(doc, {
+                startY: sectionY + 4,
+                head: [['No', 'Kode Tiket', 'Nama Tamu / Anggota', 'Peran', 'Swafoto', 'Bukti Tanda Tangan']],
+                body: groupMembers.map((item, idx) => [
+                    (idx + 1).toString(),
+                    item.ticket_code,
+                    item.member.name,
+                    item.member.is_leader ? 'Ketua / PIC' : 'Anggota',
+                    item.member.selfie_base64 ? '' : '-',
+                    item.member.signature_base64 ? '' : '-',
+                ]),
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [18, 93, 114],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 8.5,
+                },
+                styles: {
+                    fontSize: 8,
+                    cellPadding: 2,
+                    minCellHeight: 17,
+                    valign: 'middle',
+                },
+                columnStyles: {
+                    0: { cellWidth: 12, halign: 'center' },
+                    1: { cellWidth: 32, fontStyle: 'bold' },
+                    2: { cellWidth: 85 },
+                    3: { cellWidth: 32, halign: 'center' },
+                    4: { cellWidth: 28, halign: 'center' },
+                    5: { cellWidth: 44, halign: 'center' },
+                },
+                didDrawCell: (data) => {
+                    if (data.section !== 'body') return;
+                    const item = groupMembers[data.row.index];
+                    if (!item) return;
+
+                    if (data.column.index === 4 && item.member.selfie_base64) {
+                        try {
+                            const size = 14;
+                            const imgX = data.cell.x + (data.cell.width - size) / 2;
+                            const imgY = data.cell.y + (data.cell.height - size) / 2;
+                            doc.addImage(item.member.selfie_base64, resolveImageFormat(item.member.selfie_base64), imgX, imgY, size, size);
+                        } catch (err) {
+                            // ignore
+                        }
+                    } else if (data.column.index === 5 && item.member.signature_base64) {
+                        try {
+                            const sigW = 28;
+                            const sigH = 12;
+                            const imgX = data.cell.x + (data.cell.width - sigW) / 2;
+                            const imgY = data.cell.y + (data.cell.height - sigH) / 2;
+                            doc.addImage(item.member.signature_base64, resolveImageFormat(item.member.signature_base64), imgX, imgY, sigW, sigH);
+                        } catch (err) {
+                            // ignore
+                        }
+                    }
+                },
+            });
+        }
 
         doc.save(`Laporan-Resmi-Buku-Tamu-${date || 'Semua'}.pdf`);
     };
@@ -661,7 +771,7 @@ export default function Dashboard({ auth, visits, filters, stats, divisions, set
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-semibold transition-all"
                             >
                                 <FileText className="w-4 h-4" />
-                                <span>Ekspor PDF (Bukti TTD)</span>
+                                <span>Ekspor PDF (Swafoto &amp; TTD)</span>
                             </button>
 
                             <button
